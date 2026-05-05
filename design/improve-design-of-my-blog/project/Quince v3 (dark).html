@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Quince — Software Development & AI Automation</title>
+<meta name="description" content="Quince is a software development company building scalable backend systems, web applications, and AI-driven automation across iGaming, FinTech, Healthcare, eCommerce and Web3." />
+<meta name="theme-color" content="#0A0A0A" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0A0A0A;
+    --bg-2: #111111;
+    --bg-3: #161616;
+    --bg-card: #131313;
+    --line: #1F1F1F;
+    --line-2: #262626;
+    --line-3: #2E2E2E;
+    --ink: #FFFFFF;
+    --ink-2: #BCBCBC;
+    --ink-3: #8A8A8A;
+    --ink-4: #5A5A5A;
+
+    /* Quince yellow — bright, warm, like the айва logo */
+    --quince: #F5C842;
+    --quince-2: #FFD55A;
+    --quince-deep: #D9A82A;
+    --quince-soft: rgba(245, 200, 66, 0.10);
+
+    --green: #6BD68A;
+    --red: #FF6B6B;
+
+    --maxw: 1240px;
+    --pad: clamp(20px, 4vw, 40px);
+    --radius: 14px;
+    --radius-lg: 22px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    letter-spacing: -0.005em;
+  }
+  ::selection { background: var(--quince); color: #000; }
+  a { color: inherit; text-decoration: none; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+  .container {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding-left: var(--pad);
+    padding-right: var(--pad);
+  }
+
+  /* ============ LOGO MARK ============
+     Original drawing of a yellow айва (quince fruit + leaf).
+     Round body, small dimple at top, leaf on the left, fully filled. */
+  .logo { display: inline-flex; align-items: center; gap: 12px; }
+  .logo-mark { width: 30px; height: 30px; flex-shrink: 0; display: inline-block; }
+  .logo-name {
+    font-weight: 600; font-size: 17px;
+    letter-spacing: -0.015em; color: var(--ink);
+  }
+
+  /* ============ HEADER ============ */
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,10,0.78);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    height: 70px;
+    gap: 32px;
+  }
+  nav.links {
+    display: flex; justify-content: center; gap: 36px;
+  }
+  nav.links a {
+    font-size: 14px; color: var(--ink-2);
+    transition: color .18s ease;
+    font-weight: 450;
+  }
+  nav.links a:hover { color: var(--ink); }
+  .nav-ctas { display: flex; gap: 8px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 38px; padding: 0 18px;
+    border-radius: 999px;
+    font-size: 13.5px; font-weight: 500;
+    transition: all .18s;
+    cursor: pointer; border: 1px solid var(--line-3);
+    background: transparent; color: var(--ink);
+    white-space: nowrap;
+  }
+  .pill:hover { border-color: var(--ink-3); background: var(--bg-2); }
+  .pill.solid {
+    background: var(--quince); color: #1A1308; border-color: var(--quince);
+    font-weight: 600;
+  }
+  .pill.solid:hover { background: var(--quince-2); border-color: var(--quince-2); }
+  .menu-toggle { display: none; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 8px; }
+  @media (max-width: 880px) {
+    .nav { grid-template-columns: auto 1fr auto; }
+    nav.links { display: none; }
+    .nav-ctas .pill:not(.solid) { display: none; }
+    .menu-toggle { display: inline-flex; }
+  }
+
+  /* ============ HERO ============ */
+  .hero {
+    padding: clamp(72px, 10vh, 120px) 0 clamp(72px, 10vh, 110px);
+    position: relative;
+    border-bottom: 1px solid var(--line);
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(900px 500px at 75% 0%, rgba(245,200,66,0.10), transparent 70%),
+      radial-gradient(600px 380px at 0% 60%, rgba(245,200,66,0.04), transparent 70%);
+    pointer-events: none;
+  }
+  .hero .container { position: relative; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 24px;
+    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .eyebrow .bar { width: 24px; height: 1px; background: var(--ink-4); }
+  .eyebrow.pill-form {
+    padding: 7px 14px;
+    border: 1px solid var(--line-3);
+    border-radius: 999px;
+    background: var(--bg-card);
+    color: var(--ink-2);
+  }
+  .eyebrow .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--quince);
+    box-shadow: 0 0 0 4px rgba(245,200,66,0.18);
+  }
+  h1.display {
+    font-size: clamp(44px, 6vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+    margin: 0 0 26px;
+    max-width: 17ch;
+    color: var(--ink);
+  }
+  h1.display .accent { color: var(--quince); }
+  .hero p.lede {
+    font-size: clamp(17px, 1.4vw, 19px);
+    color: var(--ink-2);
+    max-width: 60ch;
+    margin: 0 0 38px;
+    line-height: 1.55;
+  }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 50px; padding: 0 24px;
+    border-radius: 999px;
+    font-size: 15px; font-weight: 500;
+    transition: transform .15s, background .2s, border-color .2s, box-shadow .2s;
+    cursor: pointer; border: 0;
+    letter-spacing: -0.005em;
+  }
+  .btn-primary {
+    background: var(--quince); color: #1A1308;
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    background: var(--quince-2);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 30px rgba(245,200,66,0.20);
+  }
+  .btn-ghost {
+    background: transparent; color: var(--ink); border: 1px solid var(--line-3);
+  }
+  .btn-ghost:hover { border-color: var(--ink-3); background: var(--bg-2); transform: translateY(-1px); }
+  .btn .arrow { transition: transform .2s; }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .hero-meta {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+  }
+  .hero-meta .m {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .hero-meta .m .v {
+    font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: var(--ink);
+  }
+  .hero-meta .m .v .yd { color: var(--quince); }
+  .hero-meta .m .l {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-3); font-family: 'JetBrains Mono', monospace;
+  }
+  @media (max-width: 700px) {
+    .hero-meta { grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  }
+
+  /* ============ SECTION ============ */
+  section.block { padding: clamp(80px, 11vh, 130px) 0; border-bottom: 1px solid var(--line); }
+  .section-head {
+    display: grid; grid-template-columns: 240px 1fr; gap: 80px;
+    margin-bottom: 64px;
+    align-items: end;
+  }
+  .section-label {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-3); padding-top: 6px;
+    font-family: 'JetBrains Mono', monospace; font-weight: 500;
+  }
+  .section-label .num { color: var(--quince); margin-right: 10px; }
+  .section-title {
+    font-size: clamp(32px, 3.6vw, 48px);
+    letter-spacing: -0.03em; font-weight: 600;
+    margin: 0; line-height: 1.1;
+    max-width: 22ch;
+    color: var(--ink);
+  }
+  .section-title em {
+    font-style: normal;
+    color: var(--quince);
+  }
+  @media (max-width: 880px) {
+    .section-head { grid-template-columns: 1fr; gap: 16px; margin-bottom: 44px; align-items: start; }
+  }
+
+  /* ============ ABOUT ============ */
+  .about-grid {
+    display: grid; grid-template-columns: 240px 1fr; gap: 80px; align-items: start;
+  }
+  .about-grid .lead-p {
+    font-size: clamp(20px, 1.8vw, 26px);
+    color: var(--ink);
+    line-height: 1.4;
+    margin: 0 0 24px;
+    max-width: 22ch;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .about-grid p {
+    font-size: 16.5px;
+    color: var(--ink-2);
+    line-height: 1.6;
+    margin: 0 0 16px;
+    max-width: 56ch;
+  }
+  .about-bullets {
+    list-style: none; padding: 0; margin: 36px 0 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+    border-top: 1px solid var(--line-2);
+  }
+  .about-bullets li {
+    padding: 24px 24px 0 0; border-right: 1px solid var(--line-2);
+  }
+  .about-bullets li:last-child { border-right: 0; }
+  .about-bullets .v {
+    font-size: 30px; font-weight: 600; letter-spacing: -0.025em;
+    color: var(--ink); display: block;
+  }
+  .about-bullets .l {
+    font-size: 13px; color: var(--ink-3); margin-top: 6px; line-height: 1.45;
+  }
+  @media (max-width: 880px) {
+    .about-grid { grid-template-columns: 1fr; gap: 24px; }
+    .about-bullets { grid-template-columns: 1fr; border-top: 0; }
+    .about-bullets li { border-right: 0; border-top: 1px solid var(--line-2); padding: 20px 0 0; }
+  }
+
+  /* ============ DOMAINS ============ */
+  .domains-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-2);
+  }
+  .domain-card {
+    padding: 28px 26px;
+    min-height: 180px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    transition: background .25s ease;
+    position: relative;
+    border-right: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    background: var(--bg-2);
+  }
+  .domain-card:hover { background: var(--bg-3); }
+  .domain-card .dnum {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--ink-4);
+    letter-spacing: 0.06em;
+  }
+  .domain-card h3 {
+    font-size: 19px; font-weight: 600; letter-spacing: -0.015em;
+    margin: 0 0 6px; color: var(--ink);
+  }
+  .domain-card p {
+    font-size: 14px; color: var(--ink-3); margin: 0; line-height: 1.5;
+  }
+  .domain-card .arrow-corner {
+    position: absolute; top: 22px; right: 22px;
+    width: 30px; height: 30px;
+    border: 1px solid var(--line-3);
+    border-radius: 50%;
+    display: grid; place-items: center;
+    color: var(--ink-3);
+    transition: all .25s;
+  }
+  .domain-card:hover .arrow-corner {
+    background: var(--quince); color: #1A1308; border-color: var(--quince);
+    transform: rotate(-45deg);
+  }
+  .domains-grid .domain-card:nth-child(4n) { border-right: 0; }
+  .domains-grid .domain-card:nth-last-child(-n+4) { border-bottom: 0; }
+  @media (max-width: 980px) {
+    .domains-grid { grid-template-columns: repeat(2, 1fr); }
+    .domains-grid .domain-card { border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+    .domains-grid .domain-card:nth-child(2n) { border-right: 0; }
+    .domains-grid .domain-card:nth-last-child(-n+2) { border-bottom: 0; }
+    .domains-grid .domain-card:nth-child(4n) { border-right: 0; }
+  }
+  @media (max-width: 520px) {
+    .domains-grid { grid-template-columns: 1fr; }
+    .domains-grid .domain-card { border-right: 0 !important; border-bottom: 1px solid var(--line-2); }
+    .domains-grid .domain-card:last-child { border-bottom: 0; }
+  }
+
+  /* ============ COMPARISON (we do / we don't) — like the screenshot ============ */
+  .compare {
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    background: var(--bg-2);
+    overflow: hidden;
+  }
+  .compare-row {
+    display: grid; grid-template-columns: 240px 1fr 1fr; gap: 0;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--line-2);
+    align-items: start;
+  }
+  .compare-row:last-child { border-bottom: 0; }
+  .compare-row .topic {
+    font-size: 14.5px; color: var(--ink-2); font-weight: 500;
+    letter-spacing: -0.01em; padding-right: 24px;
+  }
+  .compare-row .item {
+    display: flex; gap: 12px; padding-right: 20px;
+    font-size: 14px; line-height: 1.5; color: var(--ink-2);
+  }
+  .compare-row .item .icon {
+    width: 18px; height: 18px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 2px;
+    display: grid; place-items: center;
+  }
+  .compare-row .item.yes .icon { background: rgba(107,214,138,0.15); color: var(--green); }
+  .compare-row .item.no  .icon { background: rgba(255,107,107,0.15); color: var(--red); }
+  .compare-row .item strong { color: var(--ink); font-weight: 600; }
+  .compare-head {
+    background: var(--bg-3);
+    padding: 14px 28px;
+    display: grid; grid-template-columns: 240px 1fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--line-2);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .compare-head .yes-h { color: var(--green); }
+  .compare-head .no-h { color: var(--red); }
+  @media (max-width: 760px) {
+    .compare-row, .compare-head { grid-template-columns: 1fr; gap: 12px; }
+    .compare-row .topic { color: var(--ink); font-weight: 600; padding-right: 0; margin-bottom: 4px; }
+    .compare-head { display: none; }
+  }
+
+  /* ============ AI BLOCK ============ */
+  .ai-block {
+    background:
+      linear-gradient(180deg, rgba(245,200,66,0.05), rgba(245,200,66,0.02));
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-lg);
+    padding: clamp(40px, 6vw, 72px);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 56px;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-block::before {
+    content: ""; position: absolute;
+    top: -30%; right: -10%; width: 50%; height: 160%;
+    background: radial-gradient(closest-side, rgba(245,200,66,0.10), transparent 70%);
+    pointer-events: none;
+  }
+  .ai-block .ai-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--quince); letter-spacing: 0.14em; text-transform: uppercase;
+    margin-bottom: 18px;
+    background: rgba(245,200,66,0.08);
+    padding: 6px 12px; border-radius: 999px;
+    border: 1px solid rgba(245,200,66,0.2);
+  }
+  .ai-block h2 {
+    font-size: clamp(28px, 3vw, 40px);
+    line-height: 1.15; letter-spacing: -0.03em;
+    font-weight: 600; margin: 0 0 18px; color: var(--ink);
+    max-width: 18ch;
+  }
+  .ai-block h2 em { color: var(--quince); font-style: normal; }
+  .ai-block p {
+    color: var(--ink-2); font-size: 16.5px; line-height: 1.55; margin: 0;
+    max-width: 44ch;
+  }
+  .ai-vis {
+    position: relative; height: 280px;
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    background: var(--bg);
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px; line-height: 1.85;
+    color: var(--ink-2);
+    overflow: hidden;
+  }
+  .ai-vis::before {
+    content: ""; display: block; height: 14px; margin: -8px -16px 14px;
+    background:
+      radial-gradient(circle at 18px 9px, #4A4A4A 4px, transparent 4.5px),
+      radial-gradient(circle at 36px 9px, #4A4A4A 4px, transparent 4.5px),
+      radial-gradient(circle at 54px 9px, #4A4A4A 4px, transparent 4.5px);
+    border-bottom: 1px solid var(--line-2);
+  }
+  .ai-vis .ln { display: block; }
+  .ai-vis .k { color: var(--quince); }
+  .ai-vis .c { color: var(--ink-4); }
+  .ai-vis .s { color: #9ED69E; }
+  .ai-vis::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 60px;
+    background: linear-gradient(180deg, transparent, var(--bg));
+    pointer-events: none;
+  }
+  @media (max-width: 880px) { .ai-block { grid-template-columns: 1fr; gap: 32px; padding: 36px 28px; } }
+
+  /* ============ STACK ============ */
+  .stack-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .tech {
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    padding: 13px 18px;
+    background: var(--bg-2);
+    display: flex; align-items: center; gap: 10px;
+    transition: all .18s;
+  }
+  .tech:hover { border-color: var(--quince); background: var(--quince-soft); }
+  .tech .tdot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--quince);
+  }
+  .tech .tname { font-size: 14px; font-weight: 500; color: var(--ink); }
+  .tech .tsub {
+    font-size: 11px; color: var(--ink-3);
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: lowercase;
+  }
+  @media (max-width: 880px) { .stack-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .stack-grid { grid-template-columns: 1fr; } }
+
+  /* ============ HIRING ============ */
+  .hire-wrap {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 80px; align-items: start;
+  }
+  .hire-wrap h3 {
+    font-size: clamp(26px, 2.8vw, 36px);
+    line-height: 1.18; font-weight: 600; letter-spacing: -0.025em;
+    margin: 0 0 18px; color: var(--ink);
+    max-width: 18ch;
+  }
+  .hire-wrap p {
+    color: var(--ink-2); font-size: 16.5px; line-height: 1.6; margin: 0 0 14px;
+    max-width: 50ch;
+  }
+  .hire-points { list-style: none; padding: 0; margin: 0; }
+  .hire-points li {
+    display: flex; gap: 18px; padding: 22px 0;
+    border-top: 1px solid var(--line-2);
+    font-size: 15px; color: var(--ink-2); line-height: 1.55;
+  }
+  .hire-points li:last-child { border-bottom: 1px solid var(--line-2); }
+  .hire-points .num {
+    color: var(--quince);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    min-width: 28px; padding-top: 2px; font-weight: 500;
+  }
+  .hire-points strong { color: var(--ink); font-weight: 600; }
+  .hire-cta { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 880px) { .hire-wrap { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* ============ TEAM (mosaic, like screenshot) ============ */
+  #team .team-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: 60px;
+    align-items: end;
+  }
+  #team .team-copy h3 {
+    font-size: clamp(28px, 3.2vw, 42px);
+    font-weight: 600; letter-spacing: -0.03em; line-height: 1.12;
+    margin: 0 0 14px; color: var(--ink);
+    max-width: 14ch;
+  }
+  #team .team-copy p {
+    color: var(--ink-2); font-size: 16px; line-height: 1.55; margin: 0;
+    max-width: 38ch;
+  }
+  #team .team-mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 220px 220px;
+    gap: 14px;
+  }
+  .team-photo {
+    position: relative; overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg-3);
+    border: 1px solid var(--line-2);
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none; /* fully decorative — cannot be clicked, zoomed, or fullscreened */
+  }
+  .team-photo img {
+    width: 100%; height: 100%; object-fit: cover;
+    pointer-events: none; user-select: none; -webkit-user-drag: none;
+    display: block;
+  }
+  .team-photo.placeholder {
+    background:
+      repeating-linear-gradient(135deg, var(--bg-2) 0 12px, var(--bg-3) 12px 24px);
+    display: grid; place-items: center;
+  }
+  .team-photo.placeholder .ph-label {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ink-3); letter-spacing: 0.1em; text-transform: uppercase;
+    text-align: center; padding: 0 16px; line-height: 1.5;
+  }
+  .team-photo.placeholder .ph-label small {
+    display: block; color: var(--ink-4); margin-top: 6px;
+    text-transform: none; letter-spacing: 0; font-size: 11px;
+    font-family: 'Inter', sans-serif;
+  }
+  /* Team t-shirt branding watermark on placeholder */
+  .team-photo.placeholder::after {
+    content: "Quince";
+    position: absolute; left: 50%; top: 60%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.10);
+    font-size: 28px; font-weight: 600; letter-spacing: -0.02em;
+    pointer-events: none;
+  }
+  @media (max-width: 880px) {
+    #team .team-grid { grid-template-columns: 1fr; gap: 36px; }
+    #team .team-mosaic { grid-template-rows: 200px 200px; }
+  }
+  @media (max-width: 520px) {
+    #team .team-mosaic { grid-template-columns: 1fr; grid-template-rows: 200px 200px 200px; }
+  }
+
+  /* ============ CONTACTS ============ */
+  .contact-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  }
+  .contact-card {
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    padding: 28px 26px;
+    transition: all .2s;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .contact-card:hover {
+    border-color: var(--quince);
+    background: var(--bg-3);
+    transform: translateY(-2px);
+  }
+  .contact-card .clabel {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--ink-3); letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .contact-card .cval {
+    font-size: 18px; font-weight: 500; color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: space-between;
+    gap: 8px; letter-spacing: -0.015em;
+  }
+  .contact-card .cval .arr {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--line-3);
+    display: grid; place-items: center;
+    transition: all .2s;
+  }
+  .contact-card:hover .cval .arr {
+    background: var(--quince); color: #1A1308; border-color: var(--quince);
+  }
+  @media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
+
+  /* ============ FOOTER ============ */
+  footer.site {
+    padding: 56px 0 40px;
+    background: var(--bg);
+  }
+  .foot-grid {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+  }
+  .foot-meta { display: flex; gap: 24px; font-size: 13px; color: var(--ink-3); align-items: center; }
+  .foot-meta a:hover { color: var(--quince); }
+
+  .blink { animation: blink 1.1s steps(1) infinite; color: var(--quince); }
+  @keyframes blink { 50% { opacity: 0; } }
+</style>
+</head>
+<body data-screen-label="Quince Site">
+
+<!-- ============================================================
+     INLINE LOGO — Original drawing of a yellow айва (quince fruit)
+     Round-bodied fruit + leaf on top, fully filled bright yellow.
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="quince-logo" viewBox="0 0 64 64">
+      <!-- leaf behind the stem, on the left side -->
+      <path d="M28 14
+               C 22 9, 14 8, 10 12
+               C 12 18, 18 22, 25 22
+               C 27.5 22, 29 20, 29 17
+               Z"
+            fill="#F5C842"/>
+      <!-- subtle leaf vein -->
+      <path d="M11 13 Q 19 16, 27 19"
+            stroke="#1A1308" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.35"/>
+      <!-- short stem -->
+      <path d="M29 18 L 30.5 22"
+            stroke="#1A1308" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <!-- fruit body — round / slightly pear-shaped, with a small dimple at top -->
+      <path d="M32 22
+               C 26 22, 23 24, 21 27.5
+               C 18 25, 13 26, 11 30
+               C 8 35, 9 44, 14.5 50
+               C 19 55, 26 57, 32 57
+               C 38 57, 45 55, 49.5 50
+               C 55 44, 56 35, 53 30
+               C 51 26, 46 25, 43 27.5
+               C 41 24, 38 22, 32 22 Z"
+            fill="#F5C842"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============ HEADER ============ -->
+<header class="site">
+  <div class="container nav">
+    <a href="#top" class="logo" aria-label="Quince home">
+      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#quince-logo"/></svg>
+      <span class="logo-name">Quince</span>
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#domains">Capabilities</a>
+      <a href="#ai">AI</a>
+      <a href="#stack">Stack</a>
+      <a href="#careers">Careers</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-ctas">
+      <a href="#about" class="pill">Learn more</a>
+      <a href="#careers" class="pill solid">Join Us</a>
+    </div>
+    <button class="menu-toggle" aria-label="Menu" onclick="document.querySelector('nav.links').classList.toggle('open')">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="container">
+      <div class="eyebrow pill-form">
+        <span class="dot"></span>
+        Software · AI · Multi-domain
+      </div>
+      <h1 class="display">
+        We build scalable web systems and <span class="accent">AI-driven</span> solutions.
+      </h1>
+      <p class="lede">
+        Quince is a software development company. We engineer reliable backend systems and applications in
+        Java, Node.js, Go and Python, and design AI automation across iGaming, Healthcare,
+        FinTech, eCommerce and Web3.
+      </p>
+      <div class="cta-row">
+        <a href="#careers" class="btn btn-primary">
+          Join Us
+          <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#about" class="btn btn-ghost">About us</a>
+      </div>
+      <div class="hero-meta">
+        <div class="m"><div class="v">8</div><div class="l">domains</div></div>
+        <div class="m"><div class="v">4+</div><div class="l">stacks</div></div>
+        <div class="m"><div class="v"><span class="yd">AI</span> first</div><div class="l">automation focus</div></div>
+        <div class="m"><div class="v">EU</div><div class="l">remote-first</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section class="block" id="about">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">01</span> About</div>
+        <h2 class="section-title">An outsourcing studio for serious software.</h2>
+      </div>
+      <div class="about-grid">
+        <div class="section-label">Who we are</div>
+        <div>
+          <p class="lead-p">A small senior team. Direct communication. Code that holds up under load.</p>
+          <p>
+            Quince is an outsourcing software development company working on a wide range of projects across
+            multiple industries. Our focus is on building reliable backend systems and scalable web
+            applications, paired with practical AI automation where it creates real leverage.
+          </p>
+          <ul class="about-bullets">
+            <li><span class="v">B2B</span><div class="l">Outsourcing partner for product teams</div></li>
+            <li><span class="v">EU</span><div class="l">Remote-first, async-friendly delivery</div></li>
+            <li><span class="v">Senior</span><div class="l">Engineers with production track record</div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DOMAINS ============ -->
+  <section class="block" id="domains">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">02</span> Capabilities</div>
+        <h2 class="section-title">Where we work and what we build.</h2>
+      </div>
+      <div class="domains-grid">
+        <div class="domain-card">
+          <span class="dnum">01 / Engineering</span>
+          <div><h3>Backend Development</h3><p>Distributed services, APIs, data pipelines, performance.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">02 / Engineering</span>
+          <div><h3>Web Systems</h3><p>Scalable web applications and platforms, end to end.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">03 / Engineering</span>
+          <div><h3>AI Automation</h3><p>LLMs, agents, and pipelines integrated into real products.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">04 / Domain</span>
+          <div><h3>iGaming</h3><p>High-throughput platforms, integrations, compliance.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">05 / Domain</span>
+          <div><h3>FinTech</h3><p>Payments, ledgers, KYC flows, transactional systems.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">06 / Domain</span>
+          <div><h3>eCommerce</h3><p>Storefronts, catalogs, checkout, search and personalization.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">07 / Domain</span>
+          <div><h3>Healthcare</h3><p>Secure data, HL7/FHIR, patient-facing tooling.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+        <div class="domain-card">
+          <span class="dnum">08 / Domain</span>
+          <div><h3>Web3</h3><p>On-chain integrations, indexers, custody and tooling.</p></div>
+          <span class="arrow-corner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW WE WORK / COMPARE ============ -->
+  <section class="block" id="how">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">03</span> How we work</div>
+        <h2 class="section-title">What we do — and what we <em>don't</em>.</h2>
+      </div>
+      <div class="compare">
+        <div class="compare-head">
+          <div></div>
+          <div class="yes-h">✓  We do</div>
+          <div class="no-h">✕  We don't</div>
+        </div>
+        <div class="compare-row">
+          <div class="topic">Engagement</div>
+          <div class="item yes"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Long-term partnerships</strong> with senior engineers embedded in your team.</span></div>
+          <div class="item no"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 3l4 4M7 3l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>Body-shop staffing or hand-offs to junior contractors.</span></div>
+        </div>
+        <div class="compare-row">
+          <div class="topic">Technology</div>
+          <div class="item yes"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Backend, web, AI.</strong> Java, Node, Go, Python — chosen for the job, not the resume.</span></div>
+          <div class="item no"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 3l4 4M7 3l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>One-size-fits-all framework pitches or trend-chasing rewrites.</span></div>
+        </div>
+        <div class="compare-row">
+          <div class="topic">Delivery</div>
+          <div class="item yes"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Production-first.</strong> Tests, observability, and ownership from day one.</span></div>
+          <div class="item no"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 3l4 4M7 3l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>Prototype-shaped code shipped to production, then handed off.</span></div>
+        </div>
+        <div class="compare-row">
+          <div class="topic">Support after launch</div>
+          <div class="item yes"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Monitoring, fixes, iterative improvements</strong> after release.</span></div>
+          <div class="item no"><span class="icon"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M3 3l4 4M7 3l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><span>Delivery ends at handoff.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ AI ============ -->
+  <section class="block" id="ai">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">04</span> Practice</div>
+        <h2 class="section-title">AI automation, <em>where it actually pays off</em>.</h2>
+      </div>
+      <div class="ai-block">
+        <div>
+          <div class="ai-tag">
+            <svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="currentColor"/></svg>
+            AI Practice
+          </div>
+          <h2>One of our key directions is <em>intelligent automation</em>.</h2>
+          <p>
+            We build intelligent systems, automate workflows, and integrate AI into real business
+            processes — from internal tooling to customer-facing product. No demos. Production work
+            with measurable outcomes.
+          </p>
+        </div>
+        <div class="ai-vis" aria-hidden="true">
+          <span class="ln"><span class="c">// pipeline.ts</span></span>
+          <span class="ln"><span class="k">import</span> { agent, tools } <span class="k">from</span> <span class="s">"@quince/ai"</span></span>
+          <span class="ln"></span>
+          <span class="ln"><span class="k">const</span> support = agent({</span>
+          <span class="ln">  model: <span class="s">"gpt-4o"</span>,</span>
+          <span class="ln">  tools: [tools.crm, tools.kb, tools.ticket],</span>
+          <span class="ln">  policies: { pii: <span class="s">"redact"</span>, retries: 2 },</span>
+          <span class="ln">})</span>
+          <span class="ln"></span>
+          <span class="ln"><span class="k">await</span> support.handle(ticket)<span class="blink">▍</span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STACK ============ -->
+  <section class="block" id="stack">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">05</span> Stack</div>
+        <h2 class="section-title">Tools we trust in production.</h2>
+      </div>
+      <div class="stack-grid">
+        <div class="tech"><span class="tdot"></span><span class="tname">Java</span><span class="tsub">spring</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Node.js</span><span class="tsub">ts</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Go</span><span class="tsub">net/http</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Python</span><span class="tsub">fastapi</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">PostgreSQL</span><span class="tsub">sql</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">MongoDB</span><span class="tsub">nosql</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Kafka</span><span class="tsub">streams</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Redis</span><span class="tsub">cache</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Docker</span><span class="tsub">runtime</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">Kubernetes</span><span class="tsub">orchestration</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">AWS</span><span class="tsub">cloud</span></div>
+        <div class="tech"><span class="tdot"></span><span class="tname">OpenAI</span><span class="tsub">llm</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HIRING ============ -->
+  <section class="block" id="careers">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">06</span> Careers</div>
+        <h2 class="section-title">We are <em>always hiring</em> talented engineers.</h2>
+      </div>
+      <div class="hire-wrap">
+        <div>
+          <h3>We don't post one role. We match developers to projects.</h3>
+          <p>
+            We work with a variety of projects and technologies. When you join Quince, we match you
+            with projects that fit your skills, your experience and your growth goals — not whatever
+            seat happens to be empty that week.
+          </p>
+          <div class="hire-cta">
+            <a href="mailto:hello@quince.dev?subject=Joining%20Quince" class="btn btn-primary">
+              Send your CV
+              <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#contact" class="btn btn-ghost">Contact</a>
+          </div>
+        </div>
+        <ul class="hire-points">
+          <li><span class="num">01</span><span><strong>Backend, all stacks.</strong> Java, Node, Go, Python — pick your weapon, ship the right one for the job.</span></li>
+          <li><span class="num">02</span><span><strong>AI engineers.</strong> Production LLM work, agents, RAG, evals — not prompt theater.</span></li>
+          <li><span class="num">03</span><span><strong>Full-stack engineers.</strong> Comfortable across the stack, opinionated about quality.</span></li>
+          <li><span class="num">04</span><span><strong>Senior &amp; mid-level.</strong> Remote-first, async-friendly, calm calendars.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TEAM (mosaic, like screenshot) ============ -->
+  <section class="block" id="team" aria-label="Team">
+    <div class="container">
+      <div class="team-grid">
+        <div class="team-copy">
+          <div class="section-label" style="margin-bottom: 18px;">Team</div>
+          <h3>Senior engineers, shipped to production.</h3>
+          <p>A pragmatic delivery team focused on measurable outcomes, reliability, and clean handoffs.</p>
+        </div>
+        <!--
+          DROP-IN INSTRUCTIONS — replace each placeholder with:
+
+            <div class="team-photo" aria-hidden="true">
+              <img src="assets/team-1.jpg" alt="" draggable="false" />
+            </div>
+
+          Containers have pointer-events: none, user-select: none, no <a>/onclick.
+          → Cannot be zoomed, opened in fullscreen, or dragged.
+        -->
+        <div class="team-mosaic">
+          <div class="team-photo placeholder" aria-hidden="true">
+            <div class="ph-label">[ Team Photo 1 ]<small>Drop assets/team-1.jpg</small></div>
+          </div>
+          <div class="team-photo placeholder" aria-hidden="true">
+            <div class="ph-label">[ Team Photo 2 ]<small>Drop assets/team-2.jpg</small></div>
+          </div>
+          <div class="team-photo placeholder" aria-hidden="true" style="grid-column: 1 / -1;">
+            <div class="ph-label">[ Wide Team Photo ]<small>Drop assets/team-3.jpg — full team in Quince t-shirts</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACTS ============ -->
+  <section class="block" id="contact">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-label"><span class="num">07</span> Contact</div>
+        <h2 class="section-title">Let's <em>talk</em>.</h2>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="mailto:hello@quince.dev">
+          <div class="clabel">Email</div>
+          <span class="cval">
+            hello@quince.dev
+            <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          </span>
+        </a>
+        <a class="contact-card" href="https://t.me/quince" target="_blank" rel="noopener">
+          <div class="clabel">Telegram</div>
+          <span class="cval">
+            @quince
+            <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          </span>
+        </a>
+        <a class="contact-card" href="https://linkedin.com/company/quince" target="_blank" rel="noopener">
+          <div class="clabel">LinkedIn</div>
+          <span class="cval">
+            /company/quince
+            <span class="arr"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 9L9 3M9 3H4M9 3V8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="site">
+  <div class="container foot-grid">
+    <a href="#top" class="logo">
+      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#quince-logo"/></svg>
+      <span class="logo-name">Quince</span>
+    </a>
+    <div class="foot-meta">
+      <span class="mono">© 2025 Quince</span>
+      <a href="mailto:hello@quince.dev">hello@quince.dev</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // mobile menu open style
+  const style = document.createElement('style');
+  style.textContent = `
+    @media (max-width: 880px) {
+      nav.links.open {
+        display: flex !important;
+        position: absolute;
+        top: 70px; left: 0; right: 0;
+        flex-direction: column;
+        background: rgba(10,10,10,0.98);
+        padding: 20px var(--pad);
+        gap: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+</body>
+</html>

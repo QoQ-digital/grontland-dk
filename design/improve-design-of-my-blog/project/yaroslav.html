@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Yaroslav Kladko — Senior Backend Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #F2EBDC;
+    --bg-card: #EBE2CD;
+    --bg-deep: #1F1A12;
+    --ink: #1F1A12;
+    --ink-body: #5A4F3F;
+    --ink-mute: #8A7E6A;
+    --line: #D8CFB8;
+    --accent: #C44E2C;
+    --accent-hi: #E26B3D;
+    --highlight: #E8D8B5;
+    --shadow-1: 0 1px 2px rgba(60,40,20,.05), 0 4px 12px rgba(60,40,20,.06);
+    --shadow-2: 0 12px 40px rgba(60,40,20,.10), 0 4px 12px rgba(60,40,20,.06);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+  html[data-theme="dark"] {
+    --bg: #14110B;
+    --bg-card: #1B1711;
+    --bg-deep: #2A241A;
+    --ink: #F2EBDC;
+    --ink-body: #C7BBA3;
+    --ink-mute: #8A7E6A;
+    --line: #2E2618;
+    --accent: #E26B3D;
+    --accent-hi: #F0875A;
+    --highlight: #3A2E1A;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 17px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background .3s ease, color .3s ease;
+    overflow-x: hidden;
+  }
+  /* Sepia paper grain */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .35;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .25 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply;
+  }
+  html[data-theme="dark"] body::before { mix-blend-mode: screen; opacity: .25; }
+  /* Faint sepia atmospheric edge wash */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .55;
+    background:
+      radial-gradient(ellipse 60% 40% at 8% 12%, rgba(120,80,40,.10), transparent 70%),
+      radial-gradient(ellipse 50% 50% at 92% 88%, rgba(100,60,30,.08), transparent 70%);
+  }
+  html[data-theme="dark"] body::after { opacity: .3; }
+
+  .serif { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+  ::selection { background: var(--highlight); color: var(--ink); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 22px; border-radius: 999px;
+    background: var(--ink); color: var(--bg);
+    border: 0; font: inherit; font-weight: 500; font-size: 14px;
+    cursor: pointer; text-decoration: none;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); background: var(--accent); }
+  .btn-ghost {
+    background: transparent; color: var(--ink); border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { background: var(--bg-card); border-color: var(--ink); transform: translateY(-1px); box-shadow: none; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; border: 2px solid var(--bg); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-mute); }
+
+  .fade-up { animation: fadeUp .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script>
+    window.__TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "dark": false,
+      "grain": true
+    }/*EDITMODE-END*/;
+  </script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="src/data.jsx"></script>
+  <script type="text/babel" src="src/ui.jsx"></script>
+  <script type="text/babel" src="src/pages/Home.jsx"></script>
+  <script type="text/babel" src="src/pages/About.jsx"></script>
+  <script type="text/babel" src="src/pages/Blog.jsx"></script>
+  <script type="text/babel" src="src/pages/Post.jsx"></script>
+  <script type="text/babel" src="src/App.jsx"></script>
+</body>
+</html>

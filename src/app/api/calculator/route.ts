@@ -1,21 +1,14 @@
 /**
  * POST /api/calculator
  *
- * Stores a calculator submission as a Lead with source="calculator"
- * and the answers + computed range in the `payload` JSON column.
- *
- * The price range is recomputed server-side from CalculatorConfig
- * (the client is untrusted). The full client-provided answer object
- * is also stored so the sales conversation can pick up exactly what
- * the user picked.
- *
- * Transactional email delivery (Resend) lands in Phase 4 with the
- * other lead-generating forms. For now the record is persisted and
- * the lead is visible in /admin → Sales → Leads.
+ * Wizard submission. Recomputes the price range server-side and
+ * persists everything as a Lead via the shared submitLead() helper
+ * so the same captcha / honeypot / consent gates apply as on the
+ * other forms.
  */
 import { NextResponse } from "next/server";
-import { getPayloadClient } from "@/lib/getPayload";
 import { getCalculatorConfig } from "@/lib/content";
+import { submitLead } from "@/lib/leads";
 import {
   calculateRange,
   CONSTRUCTION_KINDS,
@@ -37,7 +30,10 @@ type Body = {
     email?: string;
     message?: string;
   };
-  locale?: string;
+  consent?: boolean;
+  honeypot?: string;
+  captchaToken?: string;
+  locale?: "da" | "en";
 };
 
 const isIn = <T extends string>(value: unknown, allowed: readonly T[]): value is T =>
@@ -59,9 +55,6 @@ const parseAnswers = (input: unknown): CalculatorAnswers | null => {
   return out;
 };
 
-const trim = (s: string | undefined, max = 500) =>
-  s ? String(s).slice(0, max).trim() : "";
-
 export async function POST(request: Request) {
   let body: Body;
   try {
@@ -69,58 +62,29 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
-
   const answers = parseAnswers(body.answers);
   if (!answers) {
     return NextResponse.json({ error: "Invalid answers" }, { status: 422 });
   }
-
-  const name = trim(body.contact?.name, 200);
-  const phone = trim(body.contact?.phone, 60);
-  const email = trim(body.contact?.email, 200);
-  const message = trim(body.contact?.message, 4000);
-  if (!name || (!phone && !email)) {
-    return NextResponse.json(
-      { error: "Name and at least one of phone/email are required" },
-      { status: 422 },
-    );
-  }
-
   const locale = body.locale === "da" || body.locale === "en" ? body.locale : "en";
   const config = await getCalculatorConfig(locale);
   const range = calculateRange(answers, config);
 
-  const ua = request.headers.get("user-agent") ?? "";
-  const referrer = request.headers.get("referer") ?? "";
+  const result = await submitLead({
+    source: "calculator",
+    name: body.contact?.name ?? "",
+    phone: body.contact?.phone,
+    email: body.contact?.email,
+    message: body.contact?.message,
+    serviceInterest: answers.type,
+    extras: { answers, range },
+    honeypot: body.honeypot,
+    captchaToken: body.captchaToken,
+    locale,
+    consent: Boolean(body.consent),
+    request,
+  });
 
-  try {
-    const payload = await getPayloadClient();
-    await payload.create({
-      collection: "leads",
-      data: {
-        source: "calculator",
-        status: "new",
-        name,
-        phone,
-        email,
-        serviceInterest: answers.type,
-        message,
-        payload: { answers, range },
-        userAgent: ua.slice(0, 500),
-        referrer: referrer.slice(0, 500),
-        locale,
-        consent: {
-          privacyAccepted: true,
-          marketingAccepted: false,
-          policyVersion: "v1",
-          acceptedAt: new Date().toISOString(),
-        },
-      },
-    });
-  } catch (err) {
-    console.error("[calculator] failed to persist lead", err);
-    return NextResponse.json({ error: "Storage failure" }, { status: 500 });
-  }
-
-  return NextResponse.json({ ok: true, range });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ ok: true, leadId: result.leadId, range });
 }

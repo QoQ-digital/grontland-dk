@@ -70,6 +70,9 @@ export default function HomePage() {
               <Button href="/#quote" size="lg">
                 Get a free quote
               </Button>
+              <Button href="/calculator" variant="secondary" size="lg">
+                Estimate the cost
+              </Button>
               <Button href="/cases" variant="secondary" size="lg">
                 See our work
               </Button>

@@ -1,5 +1,6 @@
 import type { Where } from "payload";
 import { getPayloadClient } from "./getPayload";
+import type { RateMatrix } from "./calculator";
 
 export type Tone = "leaf" | "sand";
 
@@ -355,6 +356,19 @@ export const getRelatedPosts = async (
     },
     [],
     `getRelatedPosts(${post.slug})`,
+  );
+
+export const getCalculatorConfig = async (
+  locale: "da" | "en" = "en",
+): Promise<RateMatrix> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = await payload.findGlobal({ slug: "calculator-config", locale });
+      return doc as unknown as RateMatrix;
+    },
+    {},
+    "getCalculatorConfig",
   );
 
 export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>

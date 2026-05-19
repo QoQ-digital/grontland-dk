@@ -70,5 +70,88 @@
     "loading": "Indlæser…",
     "notFound": "Ikke fundet",
     "backToHome": "Tilbage til forsiden"
+  },
+  "calculator": {
+    "title": "Prisberegner",
+    "subtitle": "Fire trin til et estimat. Resultatet er et interval — endeligt tilbud følger efter et besøg.",
+    "step": "Trin {n} af {total}",
+    "back": "Tilbage",
+    "next": "Videre",
+    "stepTypeTitle": "Hvilken slags arbejde?",
+    "stepDetailsTitle": "Fortæl os om projektet",
+    "stepUrgencyTitle": "Hvornår vil du starte?",
+    "stepResultTitle": "Dit vejledende interval",
+    "types": {
+      "renovation": "Renovering",
+      "renovationDesc": "Lejligheder og huse — køkkener, badeværelser, fuld indretning.",
+      "construction": "Byggeri",
+      "constructionDesc": "Nybyg, tilbygninger, sommerhuse.",
+      "landscaping": "Have og landskab",
+      "landscapingDesc": "Haver, beplantning, belægning, dræn.",
+      "terraces": "Terrasser og udendørs",
+      "terracesDesc": "Trædæk, pergolaer, udekøkkener."
+    },
+    "kindLabel": "Type",
+    "renovationKind": {
+      "apartment": "Lejlighed",
+      "house": "Hus",
+      "commercial": "Erhverv"
+    },
+    "renovationScope": {
+      "label": "Omfang",
+      "cosmetic": "Kosmetisk",
+      "cosmeticDesc": "Maling, gulve, mindre reparationer",
+      "standard": "Standard",
+      "standardDesc": "Køkken / bad + indretning",
+      "premium": "Premium",
+      "premiumDesc": "Total renovering + speciallavet snedker"
+    },
+    "constructionKind": {
+      "extension": "Tilbygning",
+      "newBuild": "Nybyg",
+      "summerCottage": "Sommerhus",
+      "workshop": "Værksted / erhverv"
+    },
+    "landscapingKind": {
+      "lawnAndPlanting": "Græs + beplantning",
+      "paving": "Belægning / stier",
+      "drainage": "Dræn / regnbed",
+      "fullDesign": "Fuldt havedesign + udførelse"
+    },
+    "terraceKind": {
+      "deckThermowood": "Terrasse, termotræ",
+      "deckComposite": "Terrasse, komposit",
+      "terraceStone": "Sten / klinker",
+      "pergola": "Pergola (fast pris)",
+      "outdoorKitchen": "Udekøkken (fast pris)"
+    },
+    "area": "Areal (m²)",
+    "areaPlaceholder": "fx 80",
+    "storey": {
+      "label": "Antal etager",
+      "one": "1 etage",
+      "two": "2 etager",
+      "threePlus": "3+ etager"
+    },
+    "urgency": {
+      "asap": "Hurtigst muligt",
+      "asapDesc": "Inden for en måned",
+      "oneToThreeMonths": "1–3 måneder",
+      "oneToThreeMonthsDesc": "Almindelig planlægning",
+      "later": "3+ måneder",
+      "laterDesc": "Ingen hast — vi planlægger sammen"
+    },
+    "indicativePrice": "Vejledende interval",
+    "pickToSee": "Vælg dine svar for at se et estimat.",
+    "nameLabel": "Dit navn",
+    "phoneLabel": "Telefon",
+    "emailLabel": "E-mail",
+    "messageLabel": "Andet vi bør vide?",
+    "submit": "Send forespørgslen",
+    "submitting": "Sender…",
+    "thankYouTitle": "Tak — vi har modtaget din forespørgsel.",
+    "thankYouBody": "Vi vender tilbage inden for 24 timer med opfølgning. Estimatet ovenfor er ikke-bindende.",
+    "errorTitle": "Noget gik galt.",
+    "errorBody": "Prøv igen, eller skriv direkte til hello@grontland.dk."
   }
 }

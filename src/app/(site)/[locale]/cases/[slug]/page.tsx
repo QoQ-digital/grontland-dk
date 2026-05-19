@@ -10,7 +10,7 @@ import {
 } from "@/components/atoms";
 import { getCase, getCases, safeStaticParams } from "@/lib/content";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateStaticParams() {
   return safeStaticParams(async () => {

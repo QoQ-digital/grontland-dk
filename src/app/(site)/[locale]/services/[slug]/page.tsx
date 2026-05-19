@@ -12,7 +12,7 @@ import {
 import { getService, getServices, safeStaticParams } from "@/lib/content";
 import ContactInline from "@/components/ContactInline";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateStaticParams() {
   return safeStaticParams(async () => {

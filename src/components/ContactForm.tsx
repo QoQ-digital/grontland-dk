@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "./atoms";
 
 const inp: React.CSSProperties = {
@@ -15,109 +16,143 @@ const inp: React.CSSProperties = {
   color: "var(--ink)",
 };
 
+const honeypotStyle: React.CSSProperties = {
+  position: "absolute",
+  left: -10000,
+  top: "auto",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+};
+
+type State = "idle" | "sending" | "ok" | "error";
+
 export default function ContactForm() {
-  const [state, setState] = React.useState<"idle" | "sending" | "ok" | "error">(
-    "idle"
-  );
-  const [message, setMessage] = React.useState("");
+  const t = useTranslations("forms");
+  const locale = useLocale() as "da" | "en";
+  const [state, setState] = React.useState<State>("idle");
+  const [errorMsg, setErrorMsg] = React.useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setState("sending");
-    const fd = new FormData(e.currentTarget);
-    fd.set("source", "contacts");
+    setErrorMsg("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      phone: String(fd.get("phone") ?? ""),
+      email: String(fd.get("email") ?? ""),
+      serviceInterest: String(fd.get("audience") ?? ""),
+      message: String(fd.get("message") ?? ""),
+      consent: fd.get("gdpr") === "on",
+      honeypot: String(fd.get("_hp_url") ?? ""),
+      locale,
+    };
     try {
-      const res = await fetch("/api/contact", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? `HTTP ${res.status}`);
+      }
       setState("ok");
-      setMessage("Thank you — we'll come back within 24 hours.");
-      (e.target as HTMLFormElement).reset();
-    } catch {
+      form.reset();
+    } catch (err) {
       setState("error");
-      setMessage("Something went wrong. Please try again or call us.");
+      setErrorMsg(err instanceof Error ? err.message : "Submit failed");
     }
   };
 
-  return (
-    <form
-      onSubmit={onSubmit}
-      style={{ display: "flex", flexDirection: "column", gap: 14 }}
-    >
+  if (state === "ok") {
+    return (
       <div
-        className="gl-grid-2"
+        role="status"
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: 12,
+          padding: 24,
+          background: "var(--leaf-tint)",
+          border: "1px solid var(--moss-soft)",
+          borderRadius: 8,
         }}
       >
-        <input name="name" required style={inp} placeholder="Name" autoComplete="name" />
-        <input name="phone" style={inp} placeholder="Phone" autoComplete="tel" />
+        <div className="serif" style={{ fontSize: 22, marginBottom: 6, fontWeight: 400 }}>
+          {t("thankYou")}
+        </div>
+        <div style={{ fontSize: 14, color: "var(--ink-body)" }}>{t("willRespond")}</div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <input
+        tabIndex={-1}
+        autoComplete="off"
+        name="_hp_url"
+        type="text"
+        aria-hidden="true"
+        style={honeypotStyle}
+      />
+      <div
+        className="gl-grid-2"
+        style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
+      >
+        <input name="name" required style={inp} placeholder={t("fullName")} autoComplete="name" />
+        <input name="phone" style={inp} placeholder={t("phone")} autoComplete="tel" />
       </div>
       <input
         name="email"
         type="email"
         required
         style={inp}
-        placeholder="Email"
+        placeholder={t("email")}
         autoComplete="email"
       />
-      <select
-        name="audience"
-        style={{ ...inp, appearance: "auto" }}
-        defaultValue="private"
-      >
-        <option value="private">I&apos;m a private client</option>
-        <option value="business">I&apos;m a developer / business</option>
-        <option value="architect">I&apos;m an architect / studio</option>
-        <option value="other">Other</option>
+      <select name="audience" style={{ ...inp, appearance: "auto" }} defaultValue="private">
+        <option value="private">
+          {locale === "da" ? "Jeg er privatperson" : "I'm a private client"}
+        </option>
+        <option value="business">
+          {locale === "da" ? "Jeg er developer / virksomhed" : "I'm a developer / business"}
+        </option>
+        <option value="architect">
+          {locale === "da" ? "Jeg er arkitekt / studio" : "I'm an architect / studio"}
+        </option>
+        <option value="other">{locale === "da" ? "Andet" : "Other"}</option>
       </select>
       <textarea
         name="message"
         rows={4}
         required
         style={{ ...inp, fontFamily: "inherit", resize: "vertical" }}
-        placeholder="Tell us about the project…"
+        placeholder={t("message")}
       />
-      <label
-        style={{
-          display: "flex",
-          gap: 10,
-          fontSize: 12,
-          color: "var(--ink-body)",
-        }}
-      >
-        <input type="checkbox" name="gdpr" required defaultChecked /> I agree to
-        the privacy policy &amp; GDPR.
+      <label style={{ display: "flex", gap: 10, fontSize: 12, color: "var(--ink-body)" }}>
+        <input type="checkbox" name="gdpr" required />
+        <span>
+          {t.rich("consent", {
+            policyLink: (chunks) => (
+              <a href={`/${locale}/legal/privacy`} style={{ color: "var(--forest)" }}>
+                {chunks}
+              </a>
+            ),
+          })}
+        </span>
       </label>
-      <div
-        style={{
-          display: "flex",
-          gap: 16,
-          alignItems: "center",
-          flexWrap: "wrap",
-        }}
-      >
+      <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <Button
           type="submit"
           size="lg"
-          style={{
-            alignSelf: "flex-start",
-            marginTop: 6,
-            opacity: state === "sending" ? 0.7 : 1,
-          }}
+          style={{ alignSelf: "flex-start", marginTop: 6, opacity: state === "sending" ? 0.7 : 1 }}
         >
-          {state === "sending" ? "Sending…" : "Send message"}
+          {state === "sending" ? t("send") + "…" : t("send")}
         </Button>
-        {message && (
-          <span
-            className="mono"
-            style={{
-              fontSize: 12,
-              color: state === "error" ? "var(--clay)" : "var(--forest)",
-            }}
-          >
-            {message}
+        {state === "error" && (
+          <span className="mono" style={{ fontSize: 12, color: "var(--clay)" }}>
+            {errorMsg || "Submit failed"}
           </span>
         )}
       </div>

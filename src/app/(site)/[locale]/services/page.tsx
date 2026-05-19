@@ -15,8 +15,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default async function ServicesPage() {
-  const services = await getServices();
+type Props = { params: Promise<{ locale: "da" | "en" }> };
+
+export default async function ServicesPage({ params }: Props) {
+  const { locale } = await params;
+  const services = await getServices(locale);
 
   return (
     <div style={{ background: "var(--bg)" }}>

@@ -69,7 +69,7 @@ export default buildConfig({
     pool: {
       connectionString:
         process.env.DATABASE_URI ||
-        "postgres://grontland:grontland_dev@localhost:5432/grontland",
+        "postgres://grontland:grontland_dev@localhost:5433/grontland",
     },
   }),
   localization: {

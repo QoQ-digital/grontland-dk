@@ -1,12 +1,15 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 
 const KEY = "gl-cookie-consent";
 
 type Choice = "accepted" | "essential" | null;
 
 export default function CookieBanner() {
+  const t = useTranslations("cookies");
   const [choice, setChoice] = React.useState<Choice>("accepted");
   const [mounted, setMounted] = React.useState(false);
 
@@ -64,14 +67,15 @@ export default function CookieBanner() {
               marginBottom: 6,
             }}
           >
-            COOKIES · GDPR
+            {t("eyebrow")}
           </div>
-          We use a small number of cookies to remember your language and to
-          measure how the site is used. You can change this at any time on the{" "}
-          <a href="/cookies" style={{ color: "#FBF9F4" }}>
-            cookies page
-          </a>
-          .
+          {t.rich("body", {
+            link: (chunks) => (
+              <Link href="/legal/cookies" style={{ color: "#FBF9F4" }}>
+                {chunks}
+              </Link>
+            ),
+          })}
         </div>
         <div style={{ display: "flex", gap: 10 }}>
           <button
@@ -87,7 +91,7 @@ export default function CookieBanner() {
               fontFamily: "inherit",
             }}
           >
-            Essential only
+            {t("essentialOnly")}
           </button>
           <button
             onClick={() => decide("accepted")}
@@ -103,7 +107,7 @@ export default function CookieBanner() {
               fontFamily: "inherit",
             }}
           >
-            Accept all
+            {t("acceptAll")}
           </button>
         </div>
       </div>

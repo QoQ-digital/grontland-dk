@@ -60,9 +60,10 @@
     "copyright": "© {year} Grønt Land DK · CVR 12345678"
   },
   "cookies": {
-    "title": "Cookies",
-    "body": "Dette website bruger funktionelle cookies (sprog, admin-sessioner) samt Plausible-analytics, der ikke gemmer personoplysninger.",
-    "accept": "Forstået"
+    "eyebrow": "COOKIES · GDPR",
+    "body": "Vi bruger et lille antal cookies til at huske dit sprog og måle, hvordan siden bruges. Du kan ændre dette når som helst på <link>cookie-siden</link>.",
+    "essentialOnly": "Kun nødvendige",
+    "acceptAll": "Accepter alle"
   },
   "common": {
     "language": "Sprog",

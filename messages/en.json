@@ -60,9 +60,10 @@
     "copyright": "© {year} Grønt Land DK · CVR 12345678"
   },
   "cookies": {
-    "title": "Cookies",
-    "body": "This site uses functional cookies (language, admin sessions) and Plausible analytics that does not store personal data.",
-    "accept": "Got it"
+    "eyebrow": "COOKIES · GDPR",
+    "body": "We use a small number of cookies to remember your language and to measure how the site is used. You can change this at any time on the <link>cookies page</link>.",
+    "essentialOnly": "Essential only",
+    "acceptAll": "Accept all"
   },
   "common": {
     "language": "Language",

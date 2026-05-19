@@ -46,6 +46,76 @@ const richText = (text: string | undefined): LexicalRoot | undefined => {
   };
 };
 
+// Build a Lexical doc from a tiny markdown-ish DSL:
+//   "## Heading" / "### Heading"
+//   "- bullet" (consecutive lines become one list)
+//   blank line separates blocks; everything else is a paragraph
+type LexNode = Record<string, unknown>;
+const buildDoc = (markdown: string): LexicalRoot => {
+  const lines = markdown.split("\n");
+  const blocks: LexNode[] = [];
+  let i = 0;
+  const txt = (text: string) => ({ type: "text", text, version: 1 });
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) {
+      i++;
+      continue;
+    }
+    const h2 = /^##\s+(.+)$/.exec(line);
+    const h3 = /^###\s+(.+)$/.exec(line);
+    if (h2) {
+      blocks.push({ type: "heading", tag: "h2", version: 1, children: [txt(h2[1])] });
+      i++;
+      continue;
+    }
+    if (h3) {
+      blocks.push({ type: "heading", tag: "h3", version: 1, children: [txt(h3[1])] });
+      i++;
+      continue;
+    }
+    if (line.startsWith("- ")) {
+      const items: LexNode[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("- ")) {
+        items.push({
+          type: "listitem",
+          version: 1,
+          children: [txt(lines[i].trim().slice(2))],
+        });
+        i++;
+      }
+      blocks.push({ type: "list", listType: "bullet", version: 1, children: items });
+      continue;
+    }
+    // Paragraph: gather consecutive non-empty non-special lines.
+    const pLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !/^##/.test(lines[i].trim()) &&
+      !lines[i].trim().startsWith("- ")
+    ) {
+      pLines.push(lines[i].trim());
+      i++;
+    }
+    blocks.push({
+      type: "paragraph",
+      version: 1,
+      children: [txt(pLines.join(" "))],
+    });
+  }
+  return {
+    root: {
+      type: "root",
+      version: 1,
+      direction: "ltr",
+      format: "",
+      indent: 0,
+      children: blocks as LexicalRoot["root"]["children"],
+    },
+  };
+};
+
 export async function POST() {
   if (process.env.NODE_ENV === "production") {
     return NextResponse.json(
@@ -311,6 +381,204 @@ export async function POST() {
     },
   });
   log.push("= calculator-config");
+
+  // -------- Author --------
+  const existingAuthor = await payload.find({
+    collection: "authors",
+    where: { name: { equals: "Grønt Land DK Team" } },
+    limit: 1,
+  });
+  let authorId: string | number;
+  if (existingAuthor.totalDocs === 0) {
+    const a = await payload.create({
+      collection: "authors",
+      data: { name: "Grønt Land DK Team", role: "Studio", bio: "Renovation, construction and landscape, Copenhagen." },
+    });
+    authorId = a.id;
+    log.push("+ author Grønt Land DK Team");
+  } else {
+    authorId = existingAuthor.docs[0].id;
+    log.push("= author Grønt Land DK Team");
+  }
+
+  // -------- Tags --------
+  const tagSeeds = [
+    { slug: "guides", name: "Guides" },
+    { slug: "inspiration", name: "Inspiration" },
+    { slug: "behind-the-scenes", name: "Behind the scenes" },
+  ];
+  const tagIds: Record<string, string | number> = {};
+  for (const tag of tagSeeds) {
+    const existing = await payload.find({
+      collection: "tags",
+      where: { slug: { equals: tag.slug } },
+      limit: 1,
+    });
+    if (existing.totalDocs === 0) {
+      const t = await payload.create({
+        collection: "tags",
+        data: { slug: tag.slug, name: tag.name },
+        locale: "da",
+      });
+      await payload.update({
+        collection: "tags",
+        id: t.id,
+        data: { name: tag.name },
+        locale: "en",
+      });
+      tagIds[tag.slug] = t.id;
+      log.push(`+ tag ${tag.slug}`);
+    } else {
+      tagIds[tag.slug] = existing.docs[0].id;
+      log.push(`= tag ${tag.slug}`);
+    }
+  }
+
+  // -------- Posts --------
+  const postSeeds = [
+    {
+      slug: "choosing-the-right-terrace-material",
+      title: "How to choose the right terrace material",
+      excerpt:
+        "Thermowood, composite or stone — how we decide on a typical Copenhagen project.",
+      tags: ["guides", "inspiration"],
+      publishedAt: "2026-04-12T09:00:00Z",
+      body: `A terrace is the room that lives outside. The right material decides whether it ages into the garden or whether it becomes a maintenance task. Here is how we think about it on a typical project around Copenhagen.
+
+## Thermowood
+
+Thermally modified pine and ash are our default. The colour starts warm and silvers into a soft grey over two seasons. Maintenance is light — a yearly oiling keeps the colour, or leave it to grey.
+
+## Composite
+
+For roof terraces and shaded courtyards we recommend composite. It does not warp, it does not splinter, and the surface drains. We avoid the cheaper grades — the cellulose-heavy ones fade visibly within three years.
+
+## Granite or clinker
+
+Stone is the long answer. A correctly laid stone terrace will outlive the building. We use Bornholm granite where we can, with permeable joints so rain reaches the ground beneath.
+
+## The questions to ask
+
+Before choosing, work through these:
+
+- How much sun does the surface get?
+- Is rainwater going to pool?
+- Are there roots underneath that will move?
+- How long do you plan to live with this?
+
+The last one matters most. Composite makes sense for a ten-year horizon. Stone makes sense for forty.`,
+    },
+    {
+      slug: "six-steps-of-a-renovation",
+      title: "The six steps of a renovation",
+      excerpt:
+        "From the first phone call to the keys — exactly what happens on a Grønt Land DK project.",
+      tags: ["guides", "behind-the-scenes"],
+      publishedAt: "2026-03-04T09:00:00Z",
+      body: `Renovating a Copenhagen flat or house is the same process every time, even if the materials differ. We document it here so you know what to expect from your first phone call.
+
+## 1. Site visit
+
+We come to your home for an hour. Measure, listen, photograph. You receive a written summary within three days.
+
+## 2. Concept and quote
+
+A clear scope, fixed price range and a recommended team — broken down trade by trade. Nothing in fine print.
+
+## 3. Drawings and permits
+
+Plans, elevations, materials. We file and track all permits with the local authority. This is where the slow work happens and where most projects either save or lose two months.
+
+## 4. Demolition and rough-in
+
+Careful protection of stairs and neighbours. Daily clean-up. Photo report twice a week, on the same WhatsApp thread.
+
+## 5. Finish and install
+
+Cabinetry, tile, paint, lighting — installed by craftsmen we have worked with for years. Site stays clean.
+
+## 6. Walkthrough and 5-year care
+
+Punch list, handover binder, 5-year service plan. We answer the phone after the keys turn.`,
+    },
+    {
+      slug: "five-plants-that-read-year-round",
+      title: "Five plants that read year-round",
+      excerpt:
+        "A garden that looks alive in February is a garden you will use. Five plants we keep in almost every project.",
+      tags: ["inspiration"],
+      publishedAt: "2026-02-08T09:00:00Z",
+      body: `A garden that looks alive in February is a garden you will use. Here are five plants we keep in almost every Copenhagen project.
+
+## Hornbeam (Carpinus betulus)
+
+The northern alternative to beech. Holds its dry leaves through winter, so a hedge stays solid even in January. Tolerates pruning beautifully.
+
+## Box (Buxus sempervirens)
+
+For low evergreen structure. Choose Suffruticosa for tight hedges, or the Korean variety if you have had box blight nearby.
+
+## Yew (Taxus baccata)
+
+Dark, calm, formal. Recovers from hard pruning unlike most conifers.
+
+## Hellebore (Helleborus orientalis)
+
+Flowers in February when nothing else does. Plant in groups of seven for visual weight.
+
+## Birch (Betula utilis var. jacquemontii)
+
+For the white winter trunk. Group three together and you will find yourself looking out the window in January.`,
+    },
+  ];
+
+  for (const p of postSeeds) {
+    const existing = await payload.find({
+      collection: "posts",
+      where: { slug: { equals: p.slug } },
+      limit: 1,
+      // include drafts so we update them even if unpublished
+      draft: true,
+    });
+    const data = {
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt,
+      body: buildDoc(p.body),
+      author: authorId,
+      tags: p.tags.map((s) => tagIds[s]).filter(Boolean),
+      publishedAt: p.publishedAt,
+      _status: "published" as const,
+    };
+    if (existing.totalDocs > 0) {
+      await payload.update({
+        collection: "posts",
+        id: existing.docs[0].id,
+        data,
+        locale: "da",
+      });
+      await payload.update({
+        collection: "posts",
+        id: existing.docs[0].id,
+        data,
+        locale: "en",
+      });
+      log.push(`= post ${p.slug}`);
+    } else {
+      const created = await payload.create({
+        collection: "posts",
+        data,
+        locale: "da",
+      });
+      await payload.update({
+        collection: "posts",
+        id: created.id,
+        data,
+        locale: "en",
+      });
+      log.push(`+ post ${p.slug}`);
+    }
+  }
 
   return NextResponse.json({ ok: true, log });
 }

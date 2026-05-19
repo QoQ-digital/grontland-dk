@@ -1,0 +1,73 @@
+{
+  "nav": {
+    "services": "Ydelser",
+    "cases": "Projekter",
+    "about": "Om os",
+    "contractors": "Til entreprenører",
+    "contacts": "Kontakt",
+    "blog": "Blog"
+  },
+  "cta": {
+    "getQuote": "Få et tilbud",
+    "getFreeQuote": "Få et gratis tilbud",
+    "seeOurWork": "Se vores arbejde",
+    "browseCases": "Se vores projekter",
+    "readMore": "Læs mere",
+    "loadMore": "Indlæs flere",
+    "send": "Send",
+    "close": "Luk",
+    "contactUs": "Kontakt os"
+  },
+  "forms": {
+    "fullName": "Fulde navn",
+    "email": "E-mail",
+    "phone": "Telefon",
+    "service": "Ydelse",
+    "message": "Besked",
+    "send": "Send",
+    "close": "Luk",
+    "thankYou": "Tak for din henvendelse!",
+    "willRespond": "Vi vender tilbage hurtigst muligt.",
+    "consent": "Jeg accepterer behandlingen af mine personoplysninger ifølge {policyLink}",
+    "privacyPolicy": "Privatlivspolitik"
+  },
+  "footer": {
+    "visitWorkshop": "Besøg vores værksted",
+    "address": "Adresse",
+    "hours": "Åbningstider",
+    "phone": "Telefon",
+    "email": "E-mail",
+    "tagline": "Renovering, byggeri og landskab — håndværk forankret i skandinavisk tålmodighed. Grundlagt 2014 i København.",
+    "services": "Ydelser",
+    "company": "Virksomhed",
+    "newsletter": "Nyhedsbrev",
+    "newsletterDescription": "Kvartalsvise noter om håndværk og færdige projekter. Ingen spam.",
+    "newsletterPlaceholder": "din@email.dk",
+    "subscribe": "Tilmeld",
+    "links": {
+      "about": "Om os",
+      "cases": "Projekter",
+      "contractors": "Til entreprenører",
+      "careers": "Karriere",
+      "press": "Presse"
+    },
+    "legal": {
+      "privacy": "Privatliv",
+      "cookies": "Cookies",
+      "gdpr": "GDPR",
+      "terms": "Vilkår"
+    },
+    "copyright": "© {year} Grønt Land DK · CVR 12345678"
+  },
+  "cookies": {
+    "title": "Cookies",
+    "body": "Dette website bruger funktionelle cookies (sprog, admin-sessioner) samt Plausible-analytics, der ikke gemmer personoplysninger.",
+    "accept": "Forstået"
+  },
+  "common": {
+    "language": "Sprog",
+    "loading": "Indlæser…",
+    "notFound": "Ikke fundet",
+    "backToHome": "Tilbage til forsiden"
+  }
+}

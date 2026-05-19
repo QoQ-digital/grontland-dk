@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCases, getPosts, getServices, safeStaticParams } from "@/lib/content";
+import { getCases, getPosts, getServices, getTags, safeStaticParams } from "@/lib/content";
 import { routing } from "@/i18n/routing";
 
 const BASE = "https://grontland.dk";
@@ -7,7 +7,7 @@ const BASE = "https://grontland.dk";
 const localizedEntry = (
   path: string,
   lastModified: Date,
-  changeFrequency: "monthly" | "yearly",
+  changeFrequency: "weekly" | "monthly" | "yearly",
   priority: number,
 ) =>
   routing.locales.map((locale) => ({
@@ -32,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const services = await safeStaticParams(() => getServices());
   const cases = await safeStaticParams(() => getCases());
   const { posts } = await getPosts("en", { limit: 1000 });
+  const tags = await safeStaticParams(() => getTags());
 
   const serviceUrls = services.flatMap((s) =>
     localizedEntry(`/services/${s.slug}`, now, "monthly", 0.6),
@@ -47,6 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       0.6,
     ),
   );
+  const tagUrls = tags.flatMap((t) =>
+    localizedEntry(`/blog/tag/${t.slug}`, now, "weekly", 0.4),
+  );
 
-  return [...staticUrls, ...serviceUrls, ...caseUrls, ...postUrls];
+  return [...staticUrls, ...serviceUrls, ...caseUrls, ...postUrls, ...tagUrls];
 }

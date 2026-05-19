@@ -1,8 +1,21 @@
 node_modules
 .next
 out
+.env
+.env.local
 .env*.local
 .DS_Store
 design/design.tar.gz
 
 .idea/
+
+# Local dev data (docker volumes are managed by Docker itself,
+# but in case anyone bind-mounts them, keep them out of git)
+data/
+backups/
+
+# Payload generated types
+src/payload-types.ts
+
+# TypeScript incremental build cache
+tsconfig.tsbuildinfo

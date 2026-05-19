@@ -8,18 +8,20 @@ import {
   Placeholder,
   Badge,
 } from "@/components/atoms";
-import { cases, getCase } from "@/lib/cases";
+import { getCase, getCases, safeStaticParams } from "@/lib/content";
 
-type Props = { params: { slug: string } };
-
-export const dynamicParams = false;
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
-  return cases.map((c) => ({ slug: c.slug }));
+  return safeStaticParams(async () => {
+    const cases = await getCases();
+    return cases.map((c) => ({ slug: c.slug }));
+  });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getCase(params.slug);
+  const { slug } = await params;
+  const c = await getCase(slug);
   if (!c) return { title: "Case" };
   return {
     title: `${c.t} — ${c.loc}`,
@@ -28,8 +30,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function CaseDetailPage({ params }: Props) {
-  const c = getCase(params.slug);
+export default async function CaseDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const cases = await getCases();
+  const c = cases.find((x) => x.slug === slug);
   if (!c) notFound();
 
   const idx = cases.findIndex((x) => x.slug === c.slug);

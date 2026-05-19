@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Container, Placeholder, Button } from "./atoms";
-import type { Case } from "@/lib/cases";
+import type { CaseView as Case } from "@/lib/content";
 
 const FILTERS = [
   "All",

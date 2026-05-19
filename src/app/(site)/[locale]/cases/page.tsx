@@ -11,8 +11,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cases" },
 };
 
-export default async function CasesPage() {
-  const cases = await getCases();
+type Props = { params: Promise<{ locale: "da" | "en" }> };
+
+export default async function CasesPage({ params }: Props) {
+  const { locale } = await params;
+  const cases = await getCases(locale);
 
   return (
     <div style={{ background: "var(--bg)" }}>

@@ -10,7 +10,7 @@ import {
 } from "@/components/atoms";
 import { getCase, getCases, safeStaticParams } from "@/lib/content";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateStaticParams() {
   return safeStaticParams(async () => {
@@ -20,19 +20,25 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const c = await getCase(slug);
+  const { locale, slug } = await params;
+  const c = await getCase(slug, locale as "da" | "en");
   if (!c) return { title: "Case" };
   return {
     title: `${c.t} — ${c.loc}`,
     description: c.intro,
-    alternates: { canonical: `/cases/${c.slug}` },
+    alternates: {
+      canonical: `/${locale}/cases/${c.slug}`,
+      languages: {
+        da: `/da/cases/${c.slug}`,
+        en: `/en/cases/${c.slug}`,
+      },
+    },
   };
 }
 
 export default async function CaseDetailPage({ params }: Props) {
-  const { slug } = await params;
-  const cases = await getCases();
+  const { locale, slug } = await params;
+  const cases = await getCases(locale as "da" | "en");
   const c = cases.find((x) => x.slug === slug);
   if (!c) notFound();
 
@@ -287,7 +293,7 @@ export default async function CaseDetailPage({ params }: Props) {
           }}
         >
           <Link
-            href={`/cases/${prev.slug}`}
+            href={`/${locale}/cases/${prev.slug}`}
             style={{
               display: "block",
               textDecoration: "none",
@@ -315,7 +321,7 @@ export default async function CaseDetailPage({ params }: Props) {
             </div>
           </Link>
           <Link
-            href={`/cases/${next.slug}`}
+            href={`/${locale}/cases/${next.slug}`}
             style={{
               display: "block",
               textDecoration: "none",

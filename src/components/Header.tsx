@@ -1,23 +1,23 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { Logo, Button } from "./atoms";
-import { useLocale } from "./LocaleProvider";
+import LocaleSwitcher from "./LocaleSwitcher";
 
 const links = [
-  { id: "services", label: "Services", href: "/services" },
-  { id: "cases", label: "Cases", href: "/cases" },
-  { id: "about", label: "About Us", href: "/about" },
-  { id: "contractors", label: "For Contractors", href: "/for-contractors" },
-  { id: "contacts", label: "Contacts", href: "/contacts" },
-];
+  { id: "services", href: "/services" },
+  { id: "cases", href: "/cases" },
+  { id: "about", href: "/about" },
+  { id: "contractors", href: "/for-contractors" },
+  { id: "contacts", href: "/contacts" },
+] as const;
 
 export default function Header() {
+  const t = useTranslations("nav");
+  const tCta = useTranslations("cta");
   const pathname = usePathname() ?? "/";
-  const { locale, setLocale } = useLocale();
-
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -67,7 +67,7 @@ export default function Header() {
                   position: "relative",
                 }}
               >
-                {l.label}
+                {t(l.id)}
                 {active && (
                   <span
                     style={{
@@ -86,57 +86,9 @@ export default function Header() {
         </nav>
 
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            className="mono"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 4,
-              fontSize: 11,
-              color: "var(--ink-mute)",
-              border: "1px solid var(--line-2)",
-              borderRadius: 999,
-              padding: "4px 10px",
-              cursor: "pointer",
-              userSelect: "none",
-            }}
-            role="group"
-            aria-label="Language switcher"
-          >
-            <button
-              type="button"
-              onClick={() => setLocale("EN")}
-              style={{
-                background: "transparent",
-                border: 0,
-                font: "inherit",
-                color: locale === "EN" ? "var(--forest)" : "inherit",
-                fontWeight: locale === "EN" ? 600 : 400,
-                cursor: "pointer",
-                padding: 0,
-              }}
-            >
-              EN
-            </button>
-            <span style={{ opacity: 0.4 }}>/</span>
-            <button
-              type="button"
-              onClick={() => setLocale("DA")}
-              style={{
-                background: "transparent",
-                border: 0,
-                font: "inherit",
-                color: locale === "DA" ? "var(--forest)" : "inherit",
-                fontWeight: locale === "DA" ? 600 : 400,
-                cursor: "pointer",
-                padding: 0,
-              }}
-            >
-              DA
-            </button>
-          </div>
+          <LocaleSwitcher />
           <Button href="/#quote" size="sm">
-            Get a quote
+            {tCta("getQuote")}
           </Button>
         </div>
       </div>

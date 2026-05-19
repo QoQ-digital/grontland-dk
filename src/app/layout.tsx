@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale } from "next-intl/server";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,24 +13,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Grønt Land DK",
-    locale: "en_DK",
-  },
-  alternates: {
-    languages: {
-      "en-DK": "/",
-      "da-DK": "/da",
-    },
   },
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>{children}</body>
     </html>
   );

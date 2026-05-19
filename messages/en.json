@@ -1,0 +1,74 @@
+{
+  "nav": {
+    "services": "Services",
+    "cases": "Cases",
+    "about": "About Us",
+    "contractors": "For Contractors",
+    "contacts": "Contacts",
+    "blog": "Blog"
+  },
+  "cta": {
+    "getQuote": "Get a quote",
+    "getFreeQuote": "Get a free quote",
+    "seeOurWork": "See our work",
+    "browseCases": "Browse cases",
+    "readMore": "Read more",
+    "loadMore": "Load more",
+    "send": "Send",
+    "close": "Close",
+    "contactUs": "Contact us"
+  },
+  "forms": {
+    "fullName": "Full Name",
+    "email": "Email",
+    "phone": "Phone",
+    "service": "Service",
+    "message": "Message",
+    "send": "Send",
+    "close": "Close",
+    "thankYou": "Thank you for your inquiry!",
+    "willRespond": "We will respond as soon as possible.",
+    "consent": "I agree to the processing of my personal data according to the {policyLink}",
+    "privacyPolicy": "Privacy Policy"
+  },
+  "footer": {
+    "visitWorkshop": "Visit our workshop",
+    "address": "Address",
+    "hours": "Hours",
+    "phone": "Phone",
+    "email": "Email",
+    "tagline": "Renovation, construction and landscape craft, rooted in Scandinavian patience. Founded 2014 in Copenhagen.",
+    "services": "Services",
+    "company": "Company",
+    "newsletter": "Newsletter",
+    "newsletterDescription": "Quarterly notes on craft and finished projects. No spam.",
+    "newsletterPlaceholder": "your@email.dk",
+    "subscribe": "Subscribe",
+    "links": {
+      "about": "About Us",
+      "cases": "Cases",
+      "contractors": "For Contractors",
+      "careers": "Careers",
+      "press": "Press"
+    },
+    "legal": {
+      "privacy": "Privacy",
+      "cookies": "Cookies",
+      "gdpr": "GDPR",
+      "terms": "Terms"
+    },
+    "copyright": "© {year} Grønt Land DK · CVR 12345678"
+  },
+  "cookies": {
+    "eyebrow": "COOKIES · GDPR",
+    "body": "We use a small number of cookies to remember your language and to measure how the site is used. You can change this at any time on the <link>cookies page</link>.",
+    "essentialOnly": "Essential only",
+    "acceptAll": "Accept all"
+  },
+  "common": {
+    "language": "Language",
+    "loading": "Loading…",
+    "notFound": "Not found",
+    "backToHome": "Back to home"
+  }
+}

@@ -1,8 +1,12 @@
 import * as React from "react";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { Logo, Eyebrow } from "./atoms";
 
-export default function Footer() {
+export default async function Footer() {
+  const t = await getTranslations("footer");
+  const tNav = await getTranslations("nav");
+
   return (
     <footer
       style={{
@@ -30,7 +34,7 @@ export default function Footer() {
             }}
           >
             <Eyebrow num="→" style={{ color: "#7E9382" }}>
-              Visit our workshop
+              {t("visitWorkshop")}
             </Eyebrow>
             <h3
               className="serif"
@@ -56,7 +60,7 @@ export default function Footer() {
             >
               <div>
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
-                  Address
+                  {t("address")}
                 </div>
                 <div>
                   Falkoner Allé 58
@@ -66,7 +70,7 @@ export default function Footer() {
               </div>
               <div>
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
-                  Hours
+                  {t("hours")}
                 </div>
                 <div>
                   Mon–Fri 08:00–18:00
@@ -76,7 +80,7 @@ export default function Footer() {
               </div>
               <div>
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
-                  Phone
+                  {t("phone")}
                 </div>
                 <a
                   href="tel:+4570123456"
@@ -87,7 +91,7 @@ export default function Footer() {
               </div>
               <div>
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
-                  Email
+                  {t("email")}
                 </div>
                 <a
                   href="mailto:hello@grontland.dk"
@@ -175,8 +179,7 @@ export default function Footer() {
               maxWidth: 320,
             }}
           >
-            Renovation, construction and landscape craft, rooted in
-            Scandinavian patience. Founded 2014 in Copenhagen.
+            {t("tagline")}
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 24 }}>
             {["Instagram", "LinkedIn", "Houzz"].map((s) => (
@@ -208,16 +211,16 @@ export default function Footer() {
               fontFamily: "'JetBrains Mono', monospace",
             }}
           >
-            Services
+            {t("services")}
           </div>
           {[
-            { l: "Renovation", h: "/services/renovation" },
-            { l: "Construction", h: "/services/construction" },
-            { l: "Landscaping", h: "/services/landscaping" },
-            { l: "Terraces / Outdoor", h: "/services/terraces" },
+            { id: "renovation", h: "/services/renovation" },
+            { id: "construction", h: "/services/construction" },
+            { id: "landscaping", h: "/services/landscaping" },
+            { id: "terraces", h: "/services/terraces" },
           ].map((s) => (
             <Link
-              key={s.l}
+              key={s.id}
               href={s.h}
               style={{
                 display: "block",
@@ -227,7 +230,7 @@ export default function Footer() {
                 fontSize: 14,
               }}
             >
-              {s.l}
+              {s.id.charAt(0).toUpperCase() + s.id.slice(1)}
             </Link>
           ))}
         </div>
@@ -242,17 +245,15 @@ export default function Footer() {
               fontFamily: "'JetBrains Mono', monospace",
             }}
           >
-            Company
+            {t("company")}
           </div>
           {[
-            { l: "About Us", h: "/about" },
-            { l: "Cases", h: "/cases" },
-            { l: "For Contractors", h: "/for-contractors" },
-            { l: "Careers", h: "#" },
-            { l: "Press", h: "#" },
+            { key: "about", h: "/about" },
+            { key: "cases", h: "/cases" },
+            { key: "contractors", h: "/for-contractors" },
           ].map((s) => (
             <Link
-              key={s.l}
+              key={s.key}
               href={s.h}
               style={{
                 display: "block",
@@ -262,7 +263,7 @@ export default function Footer() {
                 fontSize: 14,
               }}
             >
-              {s.l}
+              {tNav(s.key)}
             </Link>
           ))}
         </div>
@@ -277,7 +278,7 @@ export default function Footer() {
               fontFamily: "'JetBrains Mono', monospace",
             }}
           >
-            Newsletter
+            {t("newsletter")}
           </div>
           <p
             style={{
@@ -287,7 +288,7 @@ export default function Footer() {
               margin: "0 0 14px",
             }}
           >
-            Quarterly notes on craft and finished projects. No spam.
+            {t("newsletterDescription")}
           </p>
           <form
             style={{
@@ -304,7 +305,7 @@ export default function Footer() {
               name="email"
               type="email"
               required
-              placeholder="your@email.dk"
+              placeholder={t("newsletterPlaceholder")}
               style={{
                 flex: 1,
                 background: "transparent",
@@ -327,7 +328,7 @@ export default function Footer() {
                 fontWeight: 500,
                 cursor: "pointer",
               }}
-              aria-label="Subscribe"
+              aria-label={t("subscribe")}
             >
               →
             </button>
@@ -352,19 +353,19 @@ export default function Footer() {
             gap: 16,
           }}
         >
-          <div>© 2026 Grønt Land DK · CVR 12345678</div>
+          <div>{t("copyright", { year: new Date().getFullYear() })}</div>
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-            <Link href="/privacy" style={{ color: "#7E9382", textDecoration: "none" }}>
-              Privacy
+            <Link href="/legal/privacy" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.privacy")}
             </Link>
-            <Link href="/cookies" style={{ color: "#7E9382", textDecoration: "none" }}>
-              Cookies
+            <Link href="/legal/cookies" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.cookies")}
             </Link>
-            <Link href="/gdpr" style={{ color: "#7E9382", textDecoration: "none" }}>
-              GDPR
+            <Link href="/legal/gdpr" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.gdpr")}
             </Link>
-            <Link href="/terms" style={{ color: "#7E9382", textDecoration: "none" }}>
-              Terms
+            <Link href="/legal/terms" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.terms")}
             </Link>
           </div>
         </div>

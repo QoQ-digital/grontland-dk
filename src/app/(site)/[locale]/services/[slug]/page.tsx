@@ -12,7 +12,7 @@ import {
 import { getService, getServices, safeStaticParams } from "@/lib/content";
 import ContactInline from "@/components/ContactInline";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ locale: string; slug: string }> };
 
 export async function generateStaticParams() {
   return safeStaticParams(async () => {
@@ -22,13 +22,19 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const s = await getService(slug);
+  const { locale, slug } = await params;
+  const s = await getService(slug, locale as "da" | "en");
   if (!s) return { title: "Service" };
   return {
     title: `${s.t} — services`,
     description: s.desc,
-    alternates: { canonical: `/services/${s.slug}` },
+    alternates: {
+      canonical: `/${locale}/services/${s.slug}`,
+      languages: {
+        da: `/da/services/${s.slug}`,
+        en: `/en/services/${s.slug}`,
+      },
+    },
   };
 }
 
@@ -91,8 +97,8 @@ const WHY = [
 ];
 
 export default async function ServiceDetailPage({ params }: Props) {
-  const { slug } = await params;
-  const s = await getService(slug);
+  const { locale, slug } = await params;
+  const s = await getService(slug, locale as "da" | "en");
   if (!s) notFound();
 
   return (

@@ -1,0 +1,55 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grontland-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: grontland
+      POSTGRES_PASSWORD: grontland_dev
+      POSTGRES_DB: grontland
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grontland -d grontland"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio:
+    image: minio/minio:latest
+    container_name: grontland-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: grontland
+      MINIO_ROOT_PASSWORD: grontland_dev_minio
+    ports:
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: grontland-minio-init
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 grontland grontland_dev_minio; do sleep 1; done;
+      mc mb --ignore-existing local/grontland-media;
+      mc anonymous set download local/grontland-media;
+      exit 0;
+      "
+
+volumes:
+  postgres_data:
+  minio_data:

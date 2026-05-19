@@ -10,7 +10,7 @@ import {
 } from "@/components/atoms";
 import { cases, getCase } from "@/lib/cases";
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
@@ -19,7 +19,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = getCase(params.slug);
+  const { slug } = await params;
+  const c = getCase(slug);
   if (!c) return { title: "Case" };
   return {
     title: `${c.t} — ${c.loc}`,
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function CaseDetailPage({ params }: Props) {
-  const c = getCase(params.slug);
+export default async function CaseDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const c = getCase(slug);
   if (!c) notFound();
 
   const idx = cases.findIndex((x) => x.slug === c.slug);

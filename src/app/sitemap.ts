@@ -24,7 +24,7 @@ const localizedEntry = (
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPaths = ["", "/services", "/cases", "/blog", "/about", "/for-contractors", "/contacts"];
+  const staticPaths = ["", "/services", "/cases", "/blog", "/about", "/for-contractors", "/contacts", "/calculator"];
   const staticUrls = staticPaths.flatMap((path) =>
     localizedEntry(path, now, "monthly", path === "" ? 1 : 0.7),
   );

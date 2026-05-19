@@ -161,6 +161,21 @@ export default async function ServiceDetailPage({ params }: Props) {
               >
                 {s.intro}
               </p>
+              <div
+                style={{
+                  marginTop: 28,
+                  display: "flex",
+                  gap: 12,
+                  flexWrap: "wrap",
+                }}
+              >
+                <Button href={`/calculator?type=${s.slug}`} size="lg">
+                  Estimate the cost
+                </Button>
+                <Button href="/#quote" variant="secondary" size="lg">
+                  Get a free quote
+                </Button>
+              </div>
             </div>
             <Placeholder label={s.hero} tone={s.tone} ratio="4 / 3" />
           </div>

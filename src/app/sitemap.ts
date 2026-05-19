@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getCases, getServices, safeStaticParams } from "@/lib/content";
+import { getCases, getPosts, getServices, getTags, safeStaticParams } from "@/lib/content";
 import { routing } from "@/i18n/routing";
 
 const BASE = "https://grontland.dk";
@@ -7,7 +7,7 @@ const BASE = "https://grontland.dk";
 const localizedEntry = (
   path: string,
   lastModified: Date,
-  changeFrequency: "monthly" | "yearly",
+  changeFrequency: "weekly" | "monthly" | "yearly",
   priority: number,
 ) =>
   routing.locales.map((locale) => ({
@@ -24,13 +24,15 @@ const localizedEntry = (
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const staticPaths = ["", "/services", "/cases", "/about", "/for-contractors", "/contacts"];
+  const staticPaths = ["", "/services", "/cases", "/blog", "/about", "/for-contractors", "/contacts"];
   const staticUrls = staticPaths.flatMap((path) =>
     localizedEntry(path, now, "monthly", path === "" ? 1 : 0.7),
   );
 
   const services = await safeStaticParams(() => getServices());
   const cases = await safeStaticParams(() => getCases());
+  const { posts } = await getPosts("en", { limit: 1000 });
+  const tags = await safeStaticParams(() => getTags());
 
   const serviceUrls = services.flatMap((s) =>
     localizedEntry(`/services/${s.slug}`, now, "monthly", 0.6),
@@ -38,6 +40,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const caseUrls = cases.flatMap((c) =>
     localizedEntry(`/cases/${c.slug}`, now, "yearly", 0.5),
   );
+  const postUrls = posts.flatMap((p) =>
+    localizedEntry(
+      `/blog/${p.slug}`,
+      p.publishedAt ? new Date(p.publishedAt) : now,
+      "monthly",
+      0.6,
+    ),
+  );
+  const tagUrls = tags.flatMap((t) =>
+    localizedEntry(`/blog/tag/${t.slug}`, now, "weekly", 0.4),
+  );
 
-  return [...staticUrls, ...serviceUrls, ...caseUrls];
+  return [...staticUrls, ...serviceUrls, ...caseUrls, ...postUrls, ...tagUrls];
 }

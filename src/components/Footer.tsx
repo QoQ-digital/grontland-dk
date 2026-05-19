@@ -250,6 +250,7 @@ export default async function Footer() {
           {[
             { key: "about", h: "/about" },
             { key: "cases", h: "/cases" },
+            { key: "blog", h: "/blog" },
             { key: "contractors", h: "/for-contractors" },
           ].map((s) => (
             <Link

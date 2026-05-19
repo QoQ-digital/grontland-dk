@@ -9,6 +9,7 @@ import LocaleSwitcher from "./LocaleSwitcher";
 const links = [
   { id: "services", href: "/services" },
   { id: "cases", href: "/cases" },
+  { id: "blog", href: "/blog" },
   { id: "about", href: "/about" },
   { id: "contractors", href: "/for-contractors" },
   { id: "contacts", href: "/contacts" },

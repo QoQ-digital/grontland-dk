@@ -1,19 +1,17 @@
 /**
- * One-shot seed for local development.
+ * POST /api/seed -- idempotent dev seed.
  *
- * Loads the static content currently in src/lib/{services,cases}.ts into
- * Payload, populates SiteSettings, HomePage and CalculatorConfig with
- * reasonable defaults from ARCHITECTURE.md, and creates the initial
- * owner user.
+ * Triggered from `npm run seed` (see scripts/run-seed.mjs) so the work
+ * runs inside the already-running Next.js process, which lets us use
+ * the Payload Local API and the env loading Next does for us. This
+ * sidesteps tsx + payload-run + @next/env interop issues.
  *
- * Idempotent: re-running upserts by slug / email / global slug.
- *
- * Usage:  npm run seed
+ * Hard-disabled in production. In dev no auth is needed.
  */
-import { getPayload } from "payload";
-import config from "../payload.config";
-import { cases as caseSeed } from "./data/cases";
-import { services as serviceSeed } from "./data/services";
+import { NextResponse } from "next/server";
+import { getPayloadClient } from "@/lib/getPayload";
+import { cases as caseSeed } from "../../../../scripts/data/cases";
+import { services as serviceSeed } from "../../../../scripts/data/services";
 
 type LexicalRoot = {
   root: {
@@ -48,10 +46,18 @@ const richText = (text: string | undefined): LexicalRoot | undefined => {
   };
 };
 
-const main = async () => {
-  const payload = await getPayload({ config });
+export async function POST() {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { error: "Seed endpoint disabled in production" },
+      { status: 403 },
+    );
+  }
 
-  // -------- Owner user --------
+  const payload = await getPayloadClient();
+  const log: string[] = [];
+
+  // Owner user
   const ADMIN_EMAIL = "admin@grontland.dk";
   const existingUsers = await payload.find({
     collection: "users",
@@ -68,12 +74,12 @@ const main = async () => {
         role: "owner",
       },
     });
-    payload.logger.info(`Created owner user ${ADMIN_EMAIL}`);
+    log.push(`+ user ${ADMIN_EMAIL}`);
   } else {
-    payload.logger.info(`Owner user ${ADMIN_EMAIL} already exists`);
+    log.push(`= user ${ADMIN_EMAIL}`);
   }
 
-  // -------- Services --------
+  // Services
   for (const s of serviceSeed) {
     const existing = await payload.find({
       collection: "services",
@@ -93,36 +99,17 @@ const main = async () => {
       order: parseInt(s.n, 10),
     };
     if (existing.totalDocs > 0) {
-      await payload.update({
-        collection: "services",
-        id: existing.docs[0].id,
-        data,
-        locale: "da",
-      });
-      await payload.update({
-        collection: "services",
-        id: existing.docs[0].id,
-        data,
-        locale: "en",
-      });
-      payload.logger.info(`Updated service: ${s.slug}`);
+      await payload.update({ collection: "services", id: existing.docs[0].id, data, locale: "da" });
+      await payload.update({ collection: "services", id: existing.docs[0].id, data, locale: "en" });
+      log.push(`= service ${s.slug}`);
     } else {
-      const created = await payload.create({
-        collection: "services",
-        data,
-        locale: "da",
-      });
-      await payload.update({
-        collection: "services",
-        id: created.id,
-        data,
-        locale: "en",
-      });
-      payload.logger.info(`Created service: ${s.slug}`);
+      const created = await payload.create({ collection: "services", data, locale: "da" });
+      await payload.update({ collection: "services", id: created.id, data, locale: "en" });
+      log.push(`+ service ${s.slug}`);
     }
   }
 
-  // -------- Cases --------
+  // Cases
   for (const c of caseSeed) {
     const existing = await payload.find({
       collection: "cases",
@@ -149,36 +136,17 @@ const main = async () => {
       _status: "published" as const,
     };
     if (existing.totalDocs > 0) {
-      await payload.update({
-        collection: "cases",
-        id: existing.docs[0].id,
-        data,
-        locale: "da",
-      });
-      await payload.update({
-        collection: "cases",
-        id: existing.docs[0].id,
-        data,
-        locale: "en",
-      });
-      payload.logger.info(`Updated case: ${c.slug}`);
+      await payload.update({ collection: "cases", id: existing.docs[0].id, data, locale: "da" });
+      await payload.update({ collection: "cases", id: existing.docs[0].id, data, locale: "en" });
+      log.push(`= case ${c.slug}`);
     } else {
-      const created = await payload.create({
-        collection: "cases",
-        data,
-        locale: "da",
-      });
-      await payload.update({
-        collection: "cases",
-        id: created.id,
-        data,
-        locale: "en",
-      });
-      payload.logger.info(`Created case: ${c.slug}`);
+      const created = await payload.create({ collection: "cases", data, locale: "da" });
+      await payload.update({ collection: "cases", id: created.id, data, locale: "en" });
+      log.push(`+ case ${c.slug}`);
     }
   }
 
-  // -------- SiteSettings --------
+  // SiteSettings
   await payload.updateGlobal({
     slug: "site-settings",
     data: {
@@ -194,9 +162,9 @@ const main = async () => {
       map: { latitude: 55.6761, longitude: 12.5683, zoom: 11 },
     },
   });
-  payload.logger.info("Updated site-settings global");
+  log.push("= site-settings");
 
-  // -------- Header --------
+  // Header
   await payload.updateGlobal({
     slug: "header",
     data: {
@@ -211,9 +179,9 @@ const main = async () => {
       cta: { label: "Get a quote", href: "/#quote" },
     },
   });
-  payload.logger.info("Updated header global");
+  log.push("= header");
 
-  // -------- Footer --------
+  // Footer
   await payload.updateGlobal({
     slug: "footer",
     data: {
@@ -245,9 +213,9 @@ const main = async () => {
       copyright: `© ${new Date().getFullYear()} Grønt Land DK`,
     },
   });
-  payload.logger.info("Updated footer global");
+  log.push("= footer");
 
-  // -------- HomePage --------
+  // HomePage
   await payload.updateGlobal({
     slug: "home-page",
     data: {
@@ -290,9 +258,9 @@ const main = async () => {
       },
     },
   });
-  payload.logger.info("Updated home-page global");
+  log.push("= home-page");
 
-  // -------- CalculatorConfig (rates from ARCHITECTURE.md) --------
+  // CalculatorConfig
   await payload.updateGlobal({
     slug: "calculator-config",
     data: {
@@ -342,13 +310,7 @@ const main = async () => {
         "Final quote may differ after site visit, typically within 15% of this range.",
     },
   });
-  payload.logger.info("Updated calculator-config global");
+  log.push("= calculator-config");
 
-  payload.logger.info("✓ Seed complete");
-  process.exit(0);
-};
-
-main().catch((err) => {
-  console.error("✗ Seed failed:", err);
-  process.exit(1);
-});
+  return NextResponse.json({ ok: true, log });
+}

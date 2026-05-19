@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { canEditContent, publicRead } from "@/access";
+import { canEditContent, publicRead } from "../access/index.ts";
 
 export const REVIEW_KINDS = ["private", "business", "contractor"] as const;
 

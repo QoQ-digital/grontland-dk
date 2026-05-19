@@ -1,5 +1,5 @@
 import type { GlobalConfig } from "payload";
-import { canEditContent, publicRead } from "@/access";
+import { canEditContent, publicRead } from "../access/index.ts";
 
 export const Header: GlobalConfig = {
   slug: "header",

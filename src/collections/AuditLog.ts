@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { isOwner } from "@/access";
+import { isOwner } from "../access/index.ts";
 
 export const AuditLog: CollectionConfig = {
   slug: "audit-log",

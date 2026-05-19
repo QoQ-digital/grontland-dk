@@ -1,5 +1,5 @@
 import type { Access, FieldAccess } from "payload";
-import type { Role } from "@/collections/Users";
+import type { Role } from "../collections/Users.ts";
 
 const has = (role: Role | undefined, allowed: Role[]) =>
   !!role && allowed.includes(role);

@@ -1,6 +1,6 @@
 import type { GlobalConfig } from "payload";
-import { canEditContent, publicRead } from "@/access";
-import { seoFields } from "@/fields/seo";
+import { canEditContent, publicRead } from "../access/index.ts";
+import { seoFields } from "../fields/seo.ts";
 
 export const AboutPage: GlobalConfig = {
   slug: "about-page",

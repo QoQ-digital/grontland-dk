@@ -1,5 +1,5 @@
 import type { CollectionConfig } from "payload";
-import { fieldOwnerOrSales, isOwnerOrSales } from "@/access";
+import { fieldOwnerOrSales, isOwnerOrSales } from "../access/index.ts";
 
 export const LEAD_SOURCES = [
   "quote",

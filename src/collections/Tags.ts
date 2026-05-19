@@ -1,6 +1,6 @@
 import type { CollectionConfig } from "payload";
-import { canEditContent, publicRead } from "@/access";
-import { slugField } from "@/fields/slug";
+import { canEditContent, publicRead } from "../access/index.ts";
+import { slugField } from "../fields/slug.ts";
 
 export const Tags: CollectionConfig = {
   slug: "tags",

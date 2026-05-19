@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "tsx --env-file=.env.local scripts/seed.ts",
+    "seed": "node scripts/run-seed.mjs",
     "payload": "payload",
     "generate:types": "payload generate:types"
   },

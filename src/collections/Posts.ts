@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
-import { canEditContent, publishedOrAuthenticated } from "@/access";
-import { seoFields } from "@/fields/seo";
-import { slugField } from "@/fields/slug";
+import { canEditContent, publishedOrAuthenticated } from "../access/index.ts";
+import { seoFields } from "../fields/seo.ts";
+import { slugField } from "../fields/slug.ts";
 
 const stripText = (node: unknown): string => {
   if (!node || typeof node !== "object") return "";

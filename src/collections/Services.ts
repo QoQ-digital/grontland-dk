@@ -1,7 +1,7 @@
 import type { CollectionConfig } from "payload";
-import { canEditContent, publicRead } from "@/access";
-import { seoFields } from "@/fields/seo";
-import { slugField } from "@/fields/slug";
+import { canEditContent, publicRead } from "../access/index.ts";
+import { seoFields } from "../fields/seo.ts";
+import { slugField } from "../fields/slug.ts";
 
 export const SERVICE_CATEGORIES = [
   "renovation",

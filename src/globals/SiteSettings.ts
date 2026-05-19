@@ -1,5 +1,5 @@
 import type { GlobalConfig } from "payload";
-import { canEditContent, isOwner, publicRead } from "@/access";
+import { canEditContent, isOwner, publicRead } from "../access/index.ts";
 
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",

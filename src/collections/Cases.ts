@@ -1,8 +1,8 @@
 import type { CollectionConfig } from "payload";
-import { canEditContent, publishedOrAuthenticated } from "@/access";
-import { seoFields } from "@/fields/seo";
-import { slugField } from "@/fields/slug";
-import { SERVICE_CATEGORIES } from "./Services";
+import { canEditContent, publishedOrAuthenticated } from "../access/index.ts";
+import { seoFields } from "../fields/seo.ts";
+import { slugField } from "../fields/slug.ts";
+import { SERVICE_CATEGORIES } from "./Services.ts";
 
 export const PROJECT_TYPES = ["apartment", "house", "commercial", "garden"] as const;
 

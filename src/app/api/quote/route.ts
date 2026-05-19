@@ -1,35 +1,38 @@
 import { NextResponse } from "next/server";
+import { submitLead } from "@/lib/leads";
 
-export async function POST(req: Request) {
+type Body = {
+  name?: string;
+  phone?: string;
+  email?: string;
+  message?: string;
+  serviceInterest?: string;
+  consent?: boolean;
+  honeypot?: string;
+  captchaToken?: string;
+  locale?: "da" | "en";
+};
+
+export async function POST(request: Request) {
+  let body: Body;
   try {
-    const fd = await req.formData();
-    const payload: Record<string, string> = {};
-    fd.forEach((value, key) => {
-      if (typeof value === "string") payload[key] = value;
-    });
-
-    if (!payload.gdpr) {
-      return NextResponse.json(
-        { ok: false, error: "GDPR consent required" },
-        { status: 400 }
-      );
-    }
-    if (!payload.name) {
-      return NextResponse.json(
-        { ok: false, error: "Name required" },
-        { status: 400 }
-      );
-    }
-
-    // TODO: integrate with CRM / email — for now log so the request is captured.
-    console.info("[quote]", {
-      ts: new Date().toISOString(),
-      ...payload,
-    });
-
-    return NextResponse.json({ ok: true });
-  } catch (err) {
-    console.error("[quote] failed", err);
-    return NextResponse.json({ ok: false }, { status: 500 });
+    body = (await request.json()) as Body;
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+  const result = await submitLead({
+    source: "quote",
+    name: body.name ?? "",
+    phone: body.phone,
+    email: body.email,
+    message: body.message,
+    serviceInterest: body.serviceInterest,
+    honeypot: body.honeypot,
+    captchaToken: body.captchaToken,
+    locale: body.locale,
+    consent: Boolean(body.consent),
+    request,
+  });
+  if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+  return NextResponse.json({ ok: true, leadId: result.leadId });
 }

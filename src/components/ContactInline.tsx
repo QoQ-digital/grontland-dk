@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Container, Display, Eyebrow, Button } from "./atoms";
 
 const inp: React.CSSProperties = {
@@ -15,28 +16,59 @@ const inp: React.CSSProperties = {
   color: "var(--ink)",
 };
 
+const honeypotStyle: React.CSSProperties = {
+  position: "absolute",
+  left: -10000,
+  top: "auto",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+};
+
 type Props = { serviceLabel: string };
 
+type State = "idle" | "sending" | "ok" | "error";
+
+const looksLikeEmail = (v: string) => /@/.test(v);
+
 export default function ContactInline({ serviceLabel }: Props) {
-  const [state, setState] = React.useState<"idle" | "sending" | "ok" | "error">(
-    "idle"
-  );
-  const [message, setMessage] = React.useState("");
+  const t = useTranslations("forms");
+  const locale = useLocale() as "da" | "en";
+  const [state, setState] = React.useState<State>("idle");
+  const [errorMsg, setErrorMsg] = React.useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setState("sending");
-    const fd = new FormData(e.currentTarget);
-    fd.set("type", serviceLabel);
+    setErrorMsg("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const contact = String(fd.get("contact") ?? "").trim();
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      phone: looksLikeEmail(contact) ? undefined : contact,
+      email: looksLikeEmail(contact) ? contact : undefined,
+      message: String(fd.get("message") ?? ""),
+      serviceInterest: serviceLabel,
+      consent: fd.get("gdpr") === "on",
+      honeypot: String(fd.get("_hp_url") ?? ""),
+      locale,
+    };
     try {
-      const res = await fetch("/api/quote", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? `HTTP ${res.status}`);
+      }
       setState("ok");
-      setMessage("Thank you — we'll come back within 24 hours.");
-      (e.target as HTMLFormElement).reset();
-    } catch {
+      form.reset();
+    } catch (err) {
       setState("error");
-      setMessage("Something went wrong. Please try again or call us.");
+      setErrorMsg(err instanceof Error ? err.message : "Submit failed");
     }
   };
 
@@ -60,11 +92,23 @@ export default function ContactInline({ serviceLabel }: Props) {
           }}
         >
           <div>
-            <Eyebrow num="↘">Start a {serviceLabel.toLowerCase()}</Eyebrow>
+            <Eyebrow num="↘">
+              {locale === "da"
+                ? `Start ${serviceLabel.toLowerCase()}-projektet`
+                : `Start a ${serviceLabel.toLowerCase()}`}
+            </Eyebrow>
             <Display size={56} style={{ marginTop: 16 }}>
-              Tell us about
-              <br />
-              the <em>space</em>.
+              {locale === "da" ? (
+                <>
+                  Fortæl os om
+                  <br /> <em>rummet</em>.
+                </>
+              ) : (
+                <>
+                  Tell us about
+                  <br /> the <em>space</em>.
+                </>
+              )}
             </Display>
             <p
               style={{
@@ -75,56 +119,81 @@ export default function ContactInline({ serviceLabel }: Props) {
                 maxWidth: 380,
               }}
             >
-              We&apos;ll come back within 24 hours with a first range and the
-              next step.
+              {locale === "da"
+                ? "Vi vender tilbage inden for 24 timer med et første interval og næste skridt."
+                : "We'll come back within 24 hours with a first range and the next step."}
             </p>
           </div>
-          <form
-            onSubmit={onSubmit}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
-          >
-            <input name="name" required style={inp} placeholder="Name" />
-            <input
-              name="contact"
-              required
-              style={inp}
-              placeholder="Phone or email"
-            />
-            <input name="postcode" style={inp} placeholder="Postcode · area (m²)" />
-            <textarea
-              name="message"
-              rows={3}
-              style={{ ...inp, fontFamily: "inherit", resize: "vertical" }}
-              placeholder={`A short description of the ${serviceLabel.toLowerCase()}…`}
-            />
-            <label style={{ display: "flex", gap: 10, fontSize: 12, color: "var(--ink-body)" }}>
-              <input type="checkbox" name="gdpr" required defaultChecked /> I agree to the privacy policy &amp; GDPR.
-            </label>
-            <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <Button
-                type="submit"
-                size="lg"
-                style={{ alignSelf: "flex-start", marginTop: 6, opacity: state === "sending" ? 0.7 : 1 }}
-              >
-                {state === "sending" ? "Sending…" : "Request a quote"}
-              </Button>
-              {message && (
-                <span
-                  className="mono"
+          {state === "ok" ? (
+            <div
+              role="status"
+              style={{
+                padding: 24,
+                background: "var(--bg-card)",
+                border: "1px solid var(--moss-soft)",
+                borderRadius: 8,
+              }}
+            >
+              <div className="serif" style={{ fontSize: 22, marginBottom: 6, fontWeight: 400 }}>
+                {t("thankYou")}
+              </div>
+              <div style={{ fontSize: 14, color: "var(--ink-body)" }}>{t("willRespond")}</div>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <input
+                tabIndex={-1}
+                autoComplete="off"
+                name="_hp_url"
+                type="text"
+                aria-hidden="true"
+                style={honeypotStyle}
+              />
+              <input name="name" required style={inp} placeholder={t("fullName")} />
+              <input
+                name="contact"
+                required
+                style={inp}
+                placeholder={`${t("phone")} / ${t("email")}`}
+              />
+              <textarea
+                name="message"
+                rows={3}
+                style={{ ...inp, fontFamily: "inherit", resize: "vertical" }}
+                placeholder={t("message")}
+              />
+              <label style={{ display: "flex", gap: 10, fontSize: 12, color: "var(--ink-body)" }}>
+                <input type="checkbox" name="gdpr" required />
+                <span>
+                  {t.rich("consent", {
+                    policyLink: (chunks) => (
+                      <a href={`/${locale}/legal/privacy`} style={{ color: "var(--forest)" }}>
+                        {chunks}
+                      </a>
+                    ),
+                  })}
+                </span>
+              </label>
+              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+                <Button
+                  type="submit"
+                  size="lg"
                   style={{
-                    fontSize: 12,
-                    color: state === "error" ? "var(--clay)" : "var(--forest)",
+                    alignSelf: "flex-start",
+                    marginTop: 6,
+                    opacity: state === "sending" ? 0.7 : 1,
                   }}
                 >
-                  {message}
-                </span>
-              )}
-            </div>
-          </form>
+                  {state === "sending" ? t("send") + "…" : t("send")}
+                </Button>
+                {state === "error" && (
+                  <span className="mono" style={{ fontSize: 12, color: "var(--clay)" }}>
+                    {errorMsg || "Submit failed"}
+                  </span>
+                )}
+              </div>
+            </form>
+          )}
         </div>
       </Container>
     </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Container, Display, Button } from "./atoms";
 
 const inp: React.CSSProperties = {
@@ -15,26 +16,55 @@ const inp: React.CSSProperties = {
   color: "#FBF9F4",
 };
 
+const honeypotStyle: React.CSSProperties = {
+  position: "absolute",
+  left: -10000,
+  top: "auto",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+};
+
+type State = "idle" | "sending" | "ok" | "error";
+
 export default function ContractorsForm() {
-  const [state, setState] = React.useState<"idle" | "sending" | "ok" | "error">(
-    "idle"
-  );
-  const [message, setMessage] = React.useState("");
+  const t = useTranslations("forms");
+  const locale = useLocale() as "da" | "en";
+  const [state, setState] = React.useState<State>("idle");
+  const [errorMsg, setErrorMsg] = React.useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setState("sending");
-    const fd = new FormData(e.currentTarget);
-    fd.set("type", "Contractor");
+    setErrorMsg("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      email: String(fd.get("email") ?? ""),
+      companyName: String(fd.get("company") ?? ""),
+      companyUrl: String(fd.get("companyUrl") ?? ""),
+      message: String(fd.get("message") ?? ""),
+      cooperationType: String(fd.get("cooperationType") ?? "contractor"),
+      consent: fd.get("gdpr") === "on",
+      honeypot: String(fd.get("_hp_url") ?? ""),
+      locale,
+    };
     try {
-      const res = await fetch("/api/quote", { method: "POST", body: fd });
-      if (!res.ok) throw new Error();
+      const res = await fetch("/api/contractors", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? `HTTP ${res.status}`);
+      }
       setState("ok");
-      setMessage("Thank you — we'll come back within 48 hours.");
-      (e.target as HTMLFormElement).reset();
-    } catch {
+      form.reset();
+    } catch (err) {
       setState("error");
-      setMessage("Something went wrong. Please try again.");
+      setErrorMsg(err instanceof Error ? err.message : "Submit failed");
     }
   };
 
@@ -66,94 +96,129 @@ export default function ContractorsForm() {
                 color: "#9FAFA4",
               }}
             >
-              ↘ START A COLLABORATION
+              {locale === "da" ? "↘ START ET SAMARBEJDE" : "↘ START A COLLABORATION"}
             </div>
             <Display size={56} style={{ marginTop: 16, color: "#FBF9F4" }}>
-              Send the drawings.
-              <br />
-              We&apos;ll <em>read them</em>.
+              {locale === "da" ? (
+                <>
+                  Send tegningerne.
+                  <br /> Vi <em>læser dem</em>.
+                </>
+              ) : (
+                <>
+                  Send the drawings.
+                  <br /> We&apos;ll <em>read them</em>.
+                </>
+              )}
             </Display>
-            <p
-              style={{
-                marginTop: 20,
-                fontSize: 16,
-                color: "#C4CDC7",
-                lineHeight: 1.55,
-                maxWidth: 380,
-              }}
-            >
-              We respond within 48 hours with a feasibility note and a budget
-              range, NDA on request.
+            <p style={{ marginTop: 20, fontSize: 16, color: "#C4CDC7", lineHeight: 1.55, maxWidth: 380 }}>
+              {locale === "da"
+                ? "Vi vender tilbage inden for 48 timer med en feasibility-note og et budgetinterval. NDA på anmodning."
+                : "We respond within 48 hours with a feasibility note and a budget range, NDA on request."}
             </p>
           </div>
-          <form
-            onSubmit={onSubmit}
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 14,
-            }}
-          >
-            <input name="company" required style={inp} placeholder="Studio / company" />
-            <input name="name" required style={inp} placeholder="Contact name" />
-            <input
-              name="contact"
-              type="email"
-              required
-              style={inp}
-              placeholder="Email"
-            />
-            <textarea
-              name="message"
-              rows={3}
-              style={{ ...inp, fontFamily: "inherit", resize: "vertical" }}
-              placeholder="Project type, location, timeline…"
-            />
-            <input
-              name="files"
-              style={{
-                ...inp,
-                padding: "10px 16px",
-                fontSize: 13,
-                color: "#C4CDC7",
-              }}
-              type="file"
-            />
+          {state === "ok" ? (
             <div
+              role="status"
               style={{
-                display: "flex",
-                gap: 16,
-                alignItems: "center",
-                flexWrap: "wrap",
+                padding: 24,
+                background: "#23302A",
+                border: "1px solid #3D5A47",
+                borderRadius: 8,
+                color: "#FBF9F4",
               }}
             >
-              <Button
-                type="submit"
-                size="lg"
+              <div className="serif" style={{ fontSize: 22, marginBottom: 6, fontWeight: 400 }}>
+                {t("thankYou")}
+              </div>
+              <div style={{ fontSize: 14, color: "#C4CDC7" }}>{t("willRespond")}</div>
+            </div>
+          ) : (
+            <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <input
+                tabIndex={-1}
+                autoComplete="off"
+                name="_hp_url"
+                type="text"
+                aria-hidden="true"
+                style={honeypotStyle}
+              />
+              <input
+                name="company"
+                required
+                style={inp}
+                placeholder={locale === "da" ? "Studio / virksomhed" : "Studio / company"}
+              />
+              <input
+                name="companyUrl"
+                style={inp}
+                placeholder={locale === "da" ? "Hjemmeside (valgfri)" : "Website (optional)"}
+              />
+              <input
+                name="name"
+                required
+                style={inp}
+                placeholder={locale === "da" ? "Kontaktperson" : "Contact name"}
+              />
+              <input
+                name="email"
+                type="email"
+                required
+                style={inp}
+                placeholder={t("email")}
+              />
+              <textarea
+                name="message"
+                rows={3}
+                style={{ ...inp, fontFamily: "inherit", resize: "vertical" }}
+                placeholder={
+                  locale === "da"
+                    ? "Projekt-type, lokation, tidsplan…"
+                    : "Project type, location, timeline…"
+                }
+              />
+              <label
                 style={{
-                  alignSelf: "flex-start",
-                  background: "#FBF9F4",
-                  color: "var(--forest)",
-                  border: "1px solid #FBF9F4",
-                  marginTop: 6,
-                  opacity: state === "sending" ? 0.7 : 1,
+                  display: "flex",
+                  gap: 10,
+                  fontSize: 12,
+                  color: "#C4CDC7",
                 }}
               >
-                {state === "sending" ? "Sending…" : "Send drawings"}
-              </Button>
-              {message && (
-                <span
-                  className="mono"
+                <input type="checkbox" name="gdpr" required />
+                <span>
+                  {t.rich("consent", {
+                    policyLink: (chunks) => (
+                      <a href={`/${locale}/legal/privacy`} style={{ color: "#FBF9F4" }}>
+                        {chunks}
+                      </a>
+                    ),
+                  })}
+                </span>
+              </label>
+              <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+                <Button
+                  type="submit"
+                  size="lg"
                   style={{
-                    fontSize: 12,
-                    color: state === "error" ? "#E8B7A0" : "#B8CCB5",
+                    alignSelf: "flex-start",
+                    background: "#FBF9F4",
+                    color: "var(--forest)",
+                    border: "1px solid #FBF9F4",
+                    marginTop: 6,
+                    opacity: state === "sending" ? 0.7 : 1,
                   }}
                 >
-                  {message}
-                </span>
-              )}
-            </div>
-          </form>
+                  {state === "sending" ? t("send") + "…" : t("send")}
+                </Button>
+                {state === "error" && (
+                  <span className="mono" style={{ fontSize: 12, color: "#E8B7A0" }}>
+                    {errorMsg || "Submit failed"}
+                  </span>
+                )}
+              </div>
+            </form>
+          )}
         </div>
       </Container>
     </section>

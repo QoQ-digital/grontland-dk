@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "./atoms";
 
 const inp: React.CSSProperties = {
@@ -15,34 +16,79 @@ const inp: React.CSSProperties = {
   color: "var(--ink)",
 };
 
-const TYPES = ["Renovation", "Construction", "Landscape", "Terrace"] as const;
+const honeypotStyle: React.CSSProperties = {
+  position: "absolute",
+  left: -10000,
+  top: "auto",
+  width: 1,
+  height: 1,
+  overflow: "hidden",
+};
 
-type FormState = "idle" | "sending" | "ok" | "error";
+const TYPES = ["renovation", "construction", "landscaping", "terraces"] as const;
+type ServiceType = (typeof TYPES)[number];
+
+type State = "idle" | "sending" | "ok" | "error";
 
 export default function QuoteForm() {
-  const [type, setType] = React.useState<string>(TYPES[0]);
-  const [state, setState] = React.useState<FormState>("idle");
-  const [message, setMessage] = React.useState<string>("");
+  const t = useTranslations("forms");
+  const tCalc = useTranslations("calculator.types");
+  const locale = useLocale() as "da" | "en";
+  const [type, setType] = React.useState<ServiceType>("renovation");
+  const [state, setState] = React.useState<State>("idle");
+  const [errorMsg, setErrorMsg] = React.useState("");
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setState("sending");
-    const fd = new FormData(e.currentTarget);
-    fd.set("type", type);
+    setErrorMsg("");
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      phone: String(fd.get("phone") ?? ""),
+      message: String(fd.get("message") ?? ""),
+      serviceInterest: type,
+      consent: fd.get("gdpr") === "on",
+      honeypot: String(fd.get("_hp_url") ?? ""),
+      locale,
+    };
     try {
       const res = await fetch("/api/quote", {
         method: "POST",
-        body: fd,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("bad response");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        throw new Error(body?.error ?? `HTTP ${res.status}`);
+      }
       setState("ok");
-      setMessage("Thank you — we'll get back to you within 24 hours.");
-      (e.target as HTMLFormElement).reset();
-    } catch {
+      form.reset();
+    } catch (err) {
       setState("error");
-      setMessage("Something went wrong. Please try again or call us.");
+      setErrorMsg(err instanceof Error ? err.message : "Submit failed");
     }
   };
+
+  if (state === "ok") {
+    return (
+      <div
+        role="status"
+        style={{
+          padding: 32,
+          background: "var(--leaf-tint)",
+          border: "1px solid var(--moss-soft)",
+          borderRadius: 8,
+        }}
+      >
+        <div className="serif" style={{ fontSize: 24, marginBottom: 6, fontWeight: 400 }}>
+          {t("thankYou")}
+        </div>
+        <div style={{ fontSize: 14, color: "var(--ink-body)" }}>{t("willRespond")}</div>
+      </div>
+    );
+  }
 
   return (
     <form
@@ -57,27 +103,27 @@ export default function QuoteForm() {
         gap: 18,
       }}
     >
+      <input
+        tabIndex={-1}
+        autoComplete="off"
+        name="_hp_url"
+        type="text"
+        aria-hidden="true"
+        style={honeypotStyle}
+      />
       <div
         className="mono"
-        style={{
-          fontSize: 11,
-          letterSpacing: "0.1em",
-          color: "var(--forest)",
-        }}
+        style={{ fontSize: 11, letterSpacing: "0.1em", color: "var(--forest)" }}
       >
-        01 — PROJECT TYPE
+        01 — {t("service").toUpperCase()}
       </div>
       <div
         className="gl-grid-4"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
-          gap: 8,
-        }}
+        style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8 }}
       >
-        {TYPES.map((t) => (
+        {TYPES.map((option) => (
           <label
-            key={t}
+            key={option}
             style={{
               padding: "12px 10px",
               textAlign: "center",
@@ -85,20 +131,20 @@ export default function QuoteForm() {
               border: "1px solid var(--line-2)",
               borderRadius: 4,
               cursor: "pointer",
-              background: t === type ? "var(--forest)" : "var(--bg-card)",
-              color: t === type ? "#FBF9F4" : "var(--ink)",
+              background: option === type ? "var(--forest)" : "var(--bg-card)",
+              color: option === type ? "#FBF9F4" : "var(--ink)",
               userSelect: "none",
             }}
           >
             <input
               type="radio"
               name="type-radio"
-              value={t}
-              checked={t === type}
-              onChange={() => setType(t)}
+              value={option}
+              checked={option === type}
+              onChange={() => setType(option)}
               style={{ display: "none" }}
             />
-            {t}
+            {tCalc(option)}
           </label>
         ))}
       </div>
@@ -107,94 +153,26 @@ export default function QuoteForm() {
         className="gl-grid-2"
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}
       >
-        <div>
-          <div
-            style={{
-              fontSize: 11,
-              color: "var(--ink-mute)",
-              marginBottom: 6,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-            }}
-          >
-            Name
-          </div>
-          <input
-            name="name"
-            required
-            style={inp}
-            placeholder="Lars Jensen"
-            autoComplete="name"
-          />
-        </div>
-        <div>
-          <div
-            style={{
-              fontSize: 11,
-              color: "var(--ink-mute)",
-              marginBottom: 6,
-              letterSpacing: "0.06em",
-              textTransform: "uppercase",
-            }}
-          >
-            Phone
-          </div>
-          <input
-            name="phone"
-            required
-            style={inp}
-            placeholder="+45 …"
-            autoComplete="tel"
-          />
-        </div>
+        <input name="name" required style={inp} placeholder={t("fullName")} autoComplete="name" />
+        <input name="phone" required style={inp} placeholder={t("phone")} autoComplete="tel" />
       </div>
-      <div>
-        <div
-          style={{
-            fontSize: 11,
-            color: "var(--ink-mute)",
-            marginBottom: 6,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-          }}
-        >
-          Postcode &amp; area (m²)
-        </div>
-        <input
-          name="postcode"
-          style={inp}
-          placeholder="2100  ·  85 m²"
-        />
-      </div>
-      <div>
-        <div
-          style={{
-            fontSize: 11,
-            color: "var(--ink-mute)",
-            marginBottom: 6,
-            letterSpacing: "0.06em",
-            textTransform: "uppercase",
-          }}
-        >
-          Tell us about the project
-        </div>
-        <textarea
-          name="message"
-          rows={3}
-          style={{ ...inp, resize: "vertical", fontFamily: "inherit" }}
-          placeholder="A brief description — what, when, any references…"
-        />
-      </div>
-      <label
-        style={{
-          display: "flex",
-          gap: 10,
-          fontSize: 12,
-          color: "var(--ink-body)",
-        }}
-      >
-        <input type="checkbox" name="gdpr" required defaultChecked /> I agree to
-        the privacy policy &amp; GDPR terms.
+      <textarea
+        name="message"
+        rows={3}
+        style={{ ...inp, resize: "vertical", fontFamily: "inherit" }}
+        placeholder={t("message")}
+      />
+      <label style={{ display: "flex", gap: 10, fontSize: 12, color: "var(--ink-body)" }}>
+        <input type="checkbox" name="gdpr" required />
+        <span>
+          {t.rich("consent", {
+            policyLink: (chunks) => (
+              <a href={`/${locale}/legal/privacy`} style={{ color: "var(--forest)" }}>
+                {chunks}
+              </a>
+            ),
+          })}
+        </span>
       </label>
       <div style={{ display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
         <Button
@@ -202,17 +180,11 @@ export default function QuoteForm() {
           size="lg"
           style={{ alignSelf: "flex-start", opacity: state === "sending" ? 0.7 : 1 }}
         >
-          {state === "sending" ? "Sending…" : "Send request"}
+          {state === "sending" ? t("send") + "…" : t("send")}
         </Button>
-        {message && (
-          <span
-            className="mono"
-            style={{
-              fontSize: 12,
-              color: state === "error" ? "var(--clay)" : "var(--forest)",
-            }}
-          >
-            {message}
+        {state === "error" && (
+          <span className="mono" style={{ fontSize: 12, color: "var(--clay)" }}>
+            {errorMsg || "Submit failed"}
           </span>
         )}
       </div>

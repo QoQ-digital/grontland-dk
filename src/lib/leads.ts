@@ -12,6 +12,7 @@
  *     the placeholder hook is here so callers don't change later).
  */
 import { LEAD_SOURCES } from "@/collections/Leads";
+import { sendLeadEmails } from "./email";
 import { getPayloadClient } from "./getPayload";
 
 export type LeadSource = (typeof LEAD_SOURCES)[number];
@@ -122,9 +123,18 @@ export const submitLead = async (input: SubmitLeadInput): Promise<SubmitLeadResu
       },
     });
 
-    // Email hooks land in the next commit; the call point stays here.
-    // await sendLeadNotification(lead).catch(...);
-    // await sendLeadAutoReply(lead).catch(...);
+    // Fire-and-forget: emails should not block the HTTP response if Resend hangs.
+    void sendLeadEmails({
+      id: lead.id,
+      source: input.source,
+      name,
+      phone: phone || undefined,
+      email: email || undefined,
+      serviceInterest: serviceInterest || undefined,
+      message: message || undefined,
+      locale,
+      extras: input.extras,
+    });
 
     return { ok: true, leadId: lead.id };
   } catch (err) {

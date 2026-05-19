@@ -1,7 +1,7 @@
 import * as React from "react";
 import type { Metadata } from "next";
 import { Container } from "@/components/atoms";
-import { cases } from "@/lib/cases";
+import { getCases } from "@/lib/content";
 import CasesGrid from "@/components/CasesGrid";
 
 export const metadata: Metadata = {
@@ -11,7 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cases" },
 };
 
-export default function CasesPage() {
+export default async function CasesPage() {
+  const cases = await getCases();
+
   return (
     <div style={{ background: "var(--bg)" }}>
       <section

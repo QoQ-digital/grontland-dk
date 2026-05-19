@@ -6,7 +6,7 @@ import {
   Placeholder,
   Button,
 } from "@/components/atoms";
-import { services } from "@/lib/services";
+import { getServices } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Services — Renovation, Construction, Landscaping",
@@ -15,7 +15,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/services" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getServices();
+
   return (
     <div style={{ background: "var(--bg)" }}>
       <section

@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
-import { services } from "@/lib/services";
-import { cases } from "@/lib/cases";
+import { getCases, getServices, safeStaticParams } from "@/lib/content";
 
 const BASE = "https://grontland.dk";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const staticUrls = [
     "",
@@ -19,6 +18,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: path === "" ? 1 : 0.7,
   }));
+
+  const services = await safeStaticParams(() => getServices());
+  const cases = await safeStaticParams(() => getCases());
 
   const serviceUrls = services.map((s) => ({
     url: `${BASE}/services/${s.slug}`,

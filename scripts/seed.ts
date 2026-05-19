@@ -12,8 +12,8 @@
  */
 import { getPayload } from "payload";
 import config from "../payload.config";
-import { cases as caseSeed } from "../src/lib/cases";
-import { services as serviceSeed } from "../src/lib/services";
+import { cases as caseSeed } from "./data/cases";
+import { services as serviceSeed } from "./data/services";
 
 type LexicalRoot = {
   root: {

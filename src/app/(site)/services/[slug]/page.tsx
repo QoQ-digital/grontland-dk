@@ -9,20 +9,21 @@ import {
   Placeholder,
   Button,
 } from "@/components/atoms";
-import { services, getService } from "@/lib/services";
+import { getService, getServices, safeStaticParams } from "@/lib/content";
 import ContactInline from "@/components/ContactInline";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const dynamicParams = false;
-
 export async function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
+  return safeStaticParams(async () => {
+    const services = await getServices();
+    return services.map((s) => ({ slug: s.slug }));
+  });
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = await getService(slug);
   if (!s) return { title: "Service" };
   return {
     title: `${s.t} — services`,
@@ -91,7 +92,7 @@ const WHY = [
 
 export default async function ServiceDetailPage({ params }: Props) {
   const { slug } = await params;
-  const s = getService(slug);
+  const s = await getService(slug);
   if (!s) notFound();
 
   return (

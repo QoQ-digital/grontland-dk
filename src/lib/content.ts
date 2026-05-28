@@ -371,6 +371,42 @@ export const getCalculatorConfig = async (
     "getCalculatorConfig",
   );
 
+// -------- Certificates --------
+
+export type CertificateView = {
+  id: string | number;
+  title: string;
+  issuer?: string;
+  year?: string;
+  file: MediaRef;
+};
+
+const mapCertificate = (doc: Record<string, unknown>): CertificateView => ({
+  id: doc.id as string | number,
+  title: (doc.title as string) ?? "",
+  issuer: (doc.issuer as string) ?? undefined,
+  year: (doc.year as string) ?? undefined,
+  file: mapMedia(doc.file),
+});
+
+export const getCertificates = async (
+  locale: "da" | "en" = "en",
+): Promise<CertificateView[]> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const { docs } = await payload.find({
+        collection: "certificates",
+        limit: 100,
+        sort: "-year",
+        locale,
+      });
+      return docs.map((d) => mapCertificate(d as Record<string, unknown>));
+    },
+    [],
+    "getCertificates",
+  );
+
 export type SiteSettingsView = {
   companyName: string;
   phone: string;

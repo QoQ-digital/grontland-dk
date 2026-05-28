@@ -6,6 +6,9 @@ import {
   Display,
   Placeholder,
 } from "@/components/atoms";
+import { getCertificates } from "@/lib/content";
+
+type Props = { params: Promise<{ locale: "da" | "en" }> };
 
 export const metadata: Metadata = {
   title: "About Us — eleven years of Danish craft",
@@ -41,7 +44,7 @@ const TEAM = [
   { n: "Ida Skov", r: "Studio Manager", y: "Since 2021", tone: "sand" as const },
 ];
 
-const CERTS = [
+const CERT_FALLBACK = [
   "Byggeriets Garanti",
   "Dansk Byggeri",
   "AB18 Std.",
@@ -50,7 +53,9 @@ const CERTS = [
   "Svanemærket",
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
+  const certs = await getCertificates(locale);
   return (
     <div style={{ background: "var(--bg)" }}>
       <section style={{ padding: "80px 40px 0" }} className="gl-padding-x">
@@ -271,22 +276,55 @@ export default function AboutPage() {
             </h3>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            {CERTS.map((c) => (
-              <div
-                key={c}
-                style={{
-                  padding: "10px 16px",
-                  border: "1px solid #2E3F33",
-                  borderRadius: 4,
-                  fontSize: 12,
-                  color: "#D4DAD3",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                {c}
-              </div>
-            ))}
+            {certs.length > 0
+              ? certs.map((c) => {
+                  const label = [c.title, c.year].filter(Boolean).join(" · ");
+                  const chipStyle: React.CSSProperties = {
+                    padding: "10px 16px",
+                    border: "1px solid #2E3F33",
+                    borderRadius: 4,
+                    fontSize: 12,
+                    color: "#D4DAD3",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    letterSpacing: "0.06em",
+                  };
+                  return c.file?.url ? (
+                    <a
+                      key={c.id}
+                      href={c.file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={c.issuer ? `${c.title} — ${c.issuer}` : c.title}
+                      style={{ ...chipStyle, textDecoration: "none" }}
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <div
+                      key={c.id}
+                      title={c.issuer ? `${c.title} — ${c.issuer}` : c.title}
+                      style={chipStyle}
+                    >
+                      {label}
+                    </div>
+                  );
+                })
+              : CERT_FALLBACK.map((c) => (
+                  <div
+                    key={c}
+                    style={{
+                      padding: "10px 16px",
+                      border: "1px solid #2E3F33",
+                      borderRadius: 4,
+                      fontSize: 12,
+                      color: "#D4DAD3",
+                      fontFamily: "'JetBrains Mono', monospace",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    {c}
+                  </div>
+                ))}
           </div>
         </Container>
       </section>

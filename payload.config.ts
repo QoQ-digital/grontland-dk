@@ -18,6 +18,7 @@ import { Team } from "./src/collections/Team.ts";
 import { Certificates } from "./src/collections/Certificates.ts";
 import { Leads } from "./src/collections/Leads.ts";
 import { AuditLog } from "./src/collections/AuditLog.ts";
+import { Pages } from "./src/collections/Pages.ts";
 
 import { SiteSettings } from "./src/globals/SiteSettings.ts";
 import { Header } from "./src/globals/Header.ts";
@@ -55,6 +56,7 @@ export default buildConfig({
     Certificates,
     Leads,
     AuditLog,
+    Pages,
   ],
   globals: [
     SiteSettings,

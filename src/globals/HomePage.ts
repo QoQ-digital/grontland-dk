@@ -15,6 +15,15 @@ export const HomePage: GlobalConfig = {
         { name: "subhead", type: "textarea", localized: true },
         { name: "image", type: "upload", relationTo: "media" },
         {
+          name: "video",
+          type: "upload",
+          relationTo: "media",
+          admin: {
+            description:
+              "Optional .mp4/.webm shown in the hero with muted autoplay loop. Image above is used as the poster.",
+          },
+        },
+        {
           name: "stats",
           type: "array",
           fields: [

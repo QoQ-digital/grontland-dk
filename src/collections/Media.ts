@@ -11,7 +11,7 @@ export const Media: CollectionConfig = {
     delete: ({ req }) => req.user?.role === "owner",
   },
   upload: {
-    mimeTypes: ["image/*", "application/pdf"],
+    mimeTypes: ["image/*", "video/mp4", "video/webm", "application/pdf"],
     imageSizes: [
       { name: "thumbnail", width: 400, height: 300, fit: "cover" },
       { name: "card", width: 768 },

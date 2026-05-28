@@ -503,6 +503,96 @@ export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>
     "getTags",
   );
 
+// -------- Generic CMS pages --------
+
+export type PageListView = {
+  slug: string;
+  title: string;
+  summary: string;
+};
+
+export type PageFullView = PageListView & {
+  body: unknown;
+  seo?: { title?: string; description?: string; image?: MediaRef };
+};
+
+const mapPage = (doc: Record<string, unknown>): PageFullView => ({
+  slug: doc.slug as string,
+  title: (doc.title as string) ?? "",
+  summary: (doc.summary as string) ?? "",
+  body: doc.body,
+  seo: doc.seo as PageFullView["seo"],
+});
+
+export const getPages = async (
+  locale: "da" | "en" = "en",
+): Promise<PageListView[]> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const { docs } = await payload.find({
+        collection: "pages",
+        where: { _status: { equals: "published" } },
+        limit: 200,
+        sort: "title",
+        locale,
+      });
+      return docs.map((d) => ({
+        slug: d.slug as string,
+        title: (d.title as string) ?? "",
+        summary: (d.summary as string) ?? "",
+      }));
+    },
+    [],
+    "getPages",
+  );
+
+export const getPage = async (
+  slug: string,
+  locale: "da" | "en" = "en",
+): Promise<PageFullView | null> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const { docs } = await payload.find({
+        collection: "pages",
+        where: {
+          and: [{ slug: { equals: slug } }, { _status: { equals: "published" } }],
+        },
+        limit: 1,
+        locale,
+      });
+      if (docs.length === 0) return null;
+      return mapPage(docs[0] as Record<string, unknown>);
+    },
+    null,
+    `getPage(${slug})`,
+  );
+
+// -------- HomePage global (hero media subset) --------
+
+export type HomePageHeroMedia = {
+  image: MediaRef;
+  video: MediaRef;
+};
+
+export const getHomePageHero = async (
+  locale: "da" | "en" = "en",
+): Promise<HomePageHeroMedia> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = (await payload.findGlobal({ slug: "home-page", locale })) as Record<string, unknown>;
+      const hero = (doc.hero as Record<string, unknown>) ?? {};
+      return {
+        image: mapMedia(hero.image),
+        video: mapMedia(hero.video),
+      };
+    },
+    { image: null, video: null },
+    "getHomePageHero",
+  );
+
 // -------- Warranty global --------
 
 export type WarrantyView = {

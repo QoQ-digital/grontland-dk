@@ -9,8 +9,13 @@ import {
 } from "@/components/atoms";
 import BeforeAfter from "@/components/BeforeAfter";
 import QuoteForm from "@/components/QuoteForm";
+import { getHomePageHero } from "@/lib/content";
 
-export default function HomePage() {
+type Props = { params: Promise<{ locale: "da" | "en" }> };
+
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+  const hero = await getHomePageHero(locale);
   return (
     <>
       {/* Hero */}
@@ -115,11 +120,45 @@ export default function HomePage() {
           </div>
 
           <div style={{ position: "relative" }}>
-            <Placeholder
-              label="hero · finished living room, north light"
-              tone="leaf"
-              ratio="4 / 5"
-            />
+            {hero.video?.url ? (
+              <video
+                src={hero.video.url}
+                poster={hero.image?.url}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                style={{
+                  width: "100%",
+                  aspectRatio: "4 / 5",
+                  objectFit: "cover",
+                  borderRadius: 2,
+                  display: "block",
+                  background: "var(--leaf-tint)",
+                }}
+                aria-label={hero.image?.alt ?? "Studio hero"}
+              />
+            ) : hero.image?.url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={hero.image.url}
+                alt={hero.image.alt ?? "Studio hero"}
+                style={{
+                  width: "100%",
+                  aspectRatio: "4 / 5",
+                  objectFit: "cover",
+                  borderRadius: 2,
+                  display: "block",
+                }}
+              />
+            ) : (
+              <Placeholder
+                label="hero · finished living room, north light"
+                tone="leaf"
+                ratio="4 / 5"
+              />
+            )}
             <div
               style={{
                 position: "absolute",

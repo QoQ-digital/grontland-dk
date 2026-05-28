@@ -503,6 +503,30 @@ export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>
     "getTags",
   );
 
+// -------- HomePage global (hero media subset) --------
+
+export type HomePageHeroMedia = {
+  image: MediaRef;
+  video: MediaRef;
+};
+
+export const getHomePageHero = async (
+  locale: "da" | "en" = "en",
+): Promise<HomePageHeroMedia> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = (await payload.findGlobal({ slug: "home-page", locale })) as Record<string, unknown>;
+      const hero = (doc.hero as Record<string, unknown>) ?? {};
+      return {
+        image: mapMedia(hero.image),
+        video: mapMedia(hero.video),
+      };
+    },
+    { image: null, video: null },
+    "getHomePageHero",
+  );
+
 // -------- Warranty global --------
 
 export type WarrantyView = {

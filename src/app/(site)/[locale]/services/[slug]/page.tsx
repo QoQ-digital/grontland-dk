@@ -38,43 +38,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const PROCESS = [
-  {
-    n: "01",
-    t: "Site visit & survey",
-    d: "We walk through, measure and listen. You receive a written summary within three days.",
-    img: "site survey",
-  },
-  {
-    n: "02",
-    t: "Concept & quote",
-    d: "A clear scope, fixed price range and a recommended team — broken down trade by trade.",
-    img: "concept boards",
-  },
-  {
-    n: "03",
-    t: "Drawings & permits",
-    d: "Plans, elevations, materials. We file and track all permits with the local authority.",
-    img: "drawings",
-  },
-  {
-    n: "04",
-    t: "Demolition & rough-in",
-    d: "Careful protection of stairs and neighbours. Daily clean-up. Photo report twice a week.",
-    img: "rough-in",
-  },
-  {
-    n: "05",
-    t: "Finish & install",
-    d: "Cabinetry, tile, paint, lighting — installed by craftsmen we've worked with for years.",
-    img: "finishing",
-  },
-  {
-    n: "06",
-    t: "Walkthrough & 5-yr care",
-    d: "Punch list, handover binder, 5-year service plan. We answer the phone after the keys turn.",
-    img: "handover",
-  },
+const PROCESS_FALLBACK = [
+  { number: "01", title: "Site visit & survey", description: "We walk through, measure and listen. You receive a written summary within three days.", imageLabel: "site survey" },
+  { number: "02", title: "Concept & quote", description: "A clear scope, fixed price range and a recommended team — broken down trade by trade.", imageLabel: "concept boards" },
+  { number: "03", title: "Drawings & permits", description: "Plans, elevations, materials. We file and track all permits with the local authority.", imageLabel: "drawings" },
+  { number: "04", title: "Demolition & rough-in", description: "Careful protection of stairs and neighbours. Daily clean-up. Photo report twice a week.", imageLabel: "rough-in" },
+  { number: "05", title: "Finish & install", description: "Cabinetry, tile, paint, lighting — installed by craftsmen we've worked with for years.", imageLabel: "finishing" },
+  { number: "06", title: "Walkthrough & 5-yr care", description: "Punch list, handover binder, 5-year service plan. We answer the phone after the keys turn.", imageLabel: "handover" },
 ];
 
 const WHY = [
@@ -209,9 +179,9 @@ export default async function ServiceDetailPage({ params }: Props) {
               borderTop: "1px solid var(--line)",
             }}
           >
-            {PROCESS.map((p) => (
+            {(s.process.length > 0 ? s.process : PROCESS_FALLBACK).map((p) => (
               <div
-                key={p.n}
+                key={p.number}
                 style={{
                   borderRight: "1px solid var(--line)",
                   borderBottom: "1px solid var(--line)",
@@ -219,8 +189,8 @@ export default async function ServiceDetailPage({ params }: Props) {
                 }}
               >
                 <Placeholder
-                  label={p.img}
-                  tone={p.n === "04" ? "sand" : "leaf"}
+                  label={p.imageLabel || p.title.toLowerCase()}
+                  tone={p.number === "04" ? "sand" : "leaf"}
                   height={200}
                 />
                 <div style={{ padding: "24px 24px 28px" }}>
@@ -232,7 +202,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                       letterSpacing: "0.14em",
                     }}
                   >
-                    {p.n}
+                    {p.number}
                   </div>
                   <h3
                     className="serif"
@@ -242,7 +212,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                       fontWeight: 400,
                     }}
                   >
-                    {p.t}
+                    {p.title}
                   </h3>
                   <p
                     style={{
@@ -252,7 +222,7 @@ export default async function ServiceDetailPage({ params }: Props) {
                       lineHeight: 1.55,
                     }}
                   >
-                    {p.d}
+                    {p.description}
                   </p>
                 </div>
               </div>

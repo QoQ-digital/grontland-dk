@@ -149,6 +149,42 @@ export async function POST() {
     log.push(`= user ${ADMIN_EMAIL}`);
   }
 
+  // Per-service process flows (six steps each)
+  const PROCESS_BY_SLUG: Record<string, Array<{ number: string; title: string; description: string; imageLabel: string }>> = {
+    renovation: [
+      { number: "01", title: "Site visit & survey", description: "We walk through, measure and listen. You receive a written summary within three days.", imageLabel: "site survey" },
+      { number: "02", title: "Concept & quote", description: "A clear scope, fixed price range and a recommended team — broken down trade by trade.", imageLabel: "concept boards" },
+      { number: "03", title: "Drawings & permits", description: "Plans, elevations, materials. We file and track all permits with the local authority.", imageLabel: "drawings" },
+      { number: "04", title: "Demolition & rough-in", description: "Careful protection of stairs and neighbours. Daily clean-up. Photo report twice a week.", imageLabel: "rough-in" },
+      { number: "05", title: "Finish & install", description: "Cabinetry, tile, paint, lighting — installed by craftsmen we've worked with for years.", imageLabel: "finishing" },
+      { number: "06", title: "Walkthrough & 5-year care", description: "Punch list, handover binder, 5-year service plan. We answer the phone after the keys turn.", imageLabel: "handover" },
+    ],
+    construction: [
+      { number: "01", title: "Site survey & feasibility", description: "Soil, access and BR18 envelope analysed on site. Written feasibility note within a week.", imageLabel: "site survey" },
+      { number: "02", title: "Design & permits", description: "Architectural drawings, structural calcs, full kommune submission tracked through approval.", imageLabel: "drawings" },
+      { number: "03", title: "Foundation & structure", description: "Excavation, concrete or screw piles, frame raised by our in-house carpentry team.", imageLabel: "structure" },
+      { number: "04", title: "Envelope & services", description: "Insulation, cladding, roof, plumbing and electrical first-fix. Watertight before winter.", imageLabel: "envelope" },
+      { number: "05", title: "Interior & finish", description: "Joinery, floors, kitchen, bathrooms — same crew as renovation projects, same standard.", imageLabel: "finishing" },
+      { number: "06", title: "Handover & warranty", description: "AB18 takeover meeting, full documentation binder, 5-year workmanship warranty.", imageLabel: "handover" },
+    ],
+    landscaping: [
+      { number: "01", title: "Site visit & soil check", description: "We walk the plot, photograph existing planting, take soil samples where useful.", imageLabel: "site survey" },
+      { number: "02", title: "Concept & planting plan", description: "Mood drawing, planting schedule and a maintenance year-plan. Quote tied to each.", imageLabel: "planting plan" },
+      { number: "03", title: "Clearing & ground works", description: "Removal of unwanted growth, soil improvements, drainage corrections.", imageLabel: "clearing" },
+      { number: "04", title: "Hardscape & paths", description: "Paving, decking, edging, retaining structures — set before any planting starts.", imageLabel: "hardscape" },
+      { number: "05", title: "Planting & lighting", description: "Trees, hedges, perennials installed in the right season; night-lighting tuned on site.", imageLabel: "planting" },
+      { number: "06", title: "First-year aftercare", description: "Watering plan, pruning visits, replanting guarantee on perennials for the first season.", imageLabel: "aftercare" },
+    ],
+    terraces: [
+      { number: "01", title: "Site visit & measure", description: "Surface levelling and drainage path established on site, options sketched on the spot.", imageLabel: "site survey" },
+      { number: "02", title: "Design & materials", description: "Thermowood, composite or stone — material samples brought to you, fixed quote within a week.", imageLabel: "samples" },
+      { number: "03", title: "Foundation & frame", description: "Adjustable pedestals or concrete pads, joist frame in pressure-treated or oak.", imageLabel: "foundation" },
+      { number: "04", title: "Decking & stone", description: "Boards or slabs laid with hidden fixings, expansion gaps respected, edges mitred clean.", imageLabel: "decking" },
+      { number: "05", title: "Fixtures & extras", description: "Pergola, outdoor kitchen, lighting, planter boxes — installed and commissioned together.", imageLabel: "fixtures" },
+      { number: "06", title: "Care plan & handover", description: "Cleaning kit, annual oiling reminder, 5-year warranty on structure and fixings.", imageLabel: "handover" },
+    ],
+  };
+
   // Services
   for (const s of serviceSeed) {
     const existing = await payload.find({
@@ -167,6 +203,7 @@ export async function POST() {
       heroLabel: s.hero,
       bullets: s.bullets.map((b) => ({ text: b })),
       order: parseInt(s.n, 10),
+      process: PROCESS_BY_SLUG[s.slug] ?? [],
     };
     if (existing.totalDocs > 0) {
       await payload.update({ collection: "services", id: existing.docs[0].id, data, locale: "da" });

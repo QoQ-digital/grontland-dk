@@ -22,6 +22,13 @@ export type CaseView = {
   quoteBy: string;
 };
 
+export type ServiceProcessStep = {
+  number: string;
+  title: string;
+  description: string;
+  imageLabel: string;
+};
+
 export type ServiceView = {
   slug: string;
   n: string;
@@ -31,6 +38,7 @@ export type ServiceView = {
   bullets: string[];
   hero: string;
   intro: string;
+  process: ServiceProcessStep[];
 };
 
 const cap = <T extends string>(s: T) =>
@@ -62,6 +70,14 @@ const mapService = (doc: Record<string, unknown>): ServiceView => ({
     : [],
   hero: (doc.heroLabel as string) ?? `${doc.title} · sample work`,
   intro: (doc.intro as string) ?? "",
+  process: Array.isArray(doc.process)
+    ? (doc.process as Array<Record<string, unknown>>).map((p) => ({
+        number: (p.number as string) ?? "",
+        title: (p.title as string) ?? "",
+        description: (p.description as string) ?? "",
+        imageLabel: (p.imageLabel as string) ?? "",
+      }))
+    : [],
 });
 
 const mapCase = (doc: Record<string, unknown>): CaseView => ({

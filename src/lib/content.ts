@@ -371,6 +371,64 @@ export const getCalculatorConfig = async (
     "getCalculatorConfig",
   );
 
+export type SiteSettingsView = {
+  companyName: string;
+  phone: string;
+  email: string;
+  cvr?: string;
+  authorizations: Array<{ label: string; number: string }>;
+  memberships: Array<{ name: string; logo: MediaRef; url?: string }>;
+  social: {
+    instagram?: string;
+    tiktok?: string;
+    linkedin?: string;
+    facebook?: string;
+  };
+};
+
+const mapSiteSettings = (doc: Record<string, unknown>): SiteSettingsView => ({
+  companyName: (doc.companyName as string) ?? "Grønt Land DK",
+  phone: (doc.phone as string) ?? "",
+  email: (doc.email as string) ?? "",
+  cvr: (doc.cvr as string) ?? undefined,
+  authorizations: Array.isArray(doc.authorizations)
+    ? (doc.authorizations as Array<{ label: string; number: string }>)
+    : [],
+  memberships: Array.isArray(doc.memberships)
+    ? (doc.memberships as Array<{ name: string; logo: unknown; url?: string }>).map((m) => ({
+        name: m.name,
+        logo: mapMedia(m.logo),
+        url: m.url,
+      }))
+    : [],
+  social: {
+    instagram: (doc.social as { instagram?: string })?.instagram,
+    tiktok: (doc.social as { tiktok?: string })?.tiktok,
+    linkedin: (doc.social as { linkedin?: string })?.linkedin,
+    facebook: (doc.social as { facebook?: string })?.facebook,
+  },
+});
+
+export const getSiteSettings = async (
+  locale: "da" | "en" = "en",
+): Promise<SiteSettingsView> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = await payload.findGlobal({ slug: "site-settings", locale });
+      return mapSiteSettings(doc as Record<string, unknown>);
+    },
+    {
+      companyName: "Grønt Land DK",
+      phone: "",
+      email: "",
+      authorizations: [],
+      memberships: [],
+      social: {},
+    },
+    "getSiteSettings",
+  );
+
 export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>
   safe(
     async () => {

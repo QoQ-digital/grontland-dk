@@ -85,4 +85,15 @@ a {
   .gl-nav {
     display: none !important;
   }
+  /* Mobile-only floating call button */
+  .gl-mobile-call {
+    display: inline-flex !important;
+  }
+}
+
+/* Desktop-only inline header phone */
+@media (min-width: 961px) {
+  .gl-header-phone {
+    display: inline-flex !important;
+  }
 }

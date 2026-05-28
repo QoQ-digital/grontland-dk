@@ -22,6 +22,13 @@ export type CaseView = {
   quoteBy: string;
 };
 
+export type ServiceProcessStep = {
+  number: string;
+  title: string;
+  description: string;
+  imageLabel: string;
+};
+
 export type ServiceView = {
   slug: string;
   n: string;
@@ -31,6 +38,7 @@ export type ServiceView = {
   bullets: string[];
   hero: string;
   intro: string;
+  process: ServiceProcessStep[];
 };
 
 const cap = <T extends string>(s: T) =>
@@ -62,6 +70,14 @@ const mapService = (doc: Record<string, unknown>): ServiceView => ({
     : [],
   hero: (doc.heroLabel as string) ?? `${doc.title} · sample work`,
   intro: (doc.intro as string) ?? "",
+  process: Array.isArray(doc.process)
+    ? (doc.process as Array<Record<string, unknown>>).map((p) => ({
+        number: (p.number as string) ?? "",
+        title: (p.title as string) ?? "",
+        description: (p.description as string) ?? "",
+        imageLabel: (p.imageLabel as string) ?? "",
+      }))
+    : [],
 });
 
 const mapCase = (doc: Record<string, unknown>): CaseView => ({
@@ -371,9 +387,47 @@ export const getCalculatorConfig = async (
     "getCalculatorConfig",
   );
 
+// -------- Certificates --------
+
+export type CertificateView = {
+  id: string | number;
+  title: string;
+  issuer?: string;
+  year?: string;
+  file: MediaRef;
+};
+
+const mapCertificate = (doc: Record<string, unknown>): CertificateView => ({
+  id: doc.id as string | number,
+  title: (doc.title as string) ?? "",
+  issuer: (doc.issuer as string) ?? undefined,
+  year: (doc.year as string) ?? undefined,
+  file: mapMedia(doc.file),
+});
+
+export const getCertificates = async (
+  locale: "da" | "en" = "en",
+): Promise<CertificateView[]> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const { docs } = await payload.find({
+        collection: "certificates",
+        limit: 100,
+        sort: "-year",
+        locale,
+      });
+      return docs.map((d) => mapCertificate(d as Record<string, unknown>));
+    },
+    [],
+    "getCertificates",
+  );
+
 export type SiteSettingsView = {
   companyName: string;
   phone: string;
+  emergencyPhone?: string;
+  emergencyHours?: string;
   email: string;
   cvr?: string;
   authorizations: Array<{ label: string; number: string }>;
@@ -389,6 +443,8 @@ export type SiteSettingsView = {
 const mapSiteSettings = (doc: Record<string, unknown>): SiteSettingsView => ({
   companyName: (doc.companyName as string) ?? "Grønt Land DK",
   phone: (doc.phone as string) ?? "",
+  emergencyPhone: (doc.emergencyPhone as string) ?? undefined,
+  emergencyHours: (doc.emergencyHours as string) ?? undefined,
   email: (doc.email as string) ?? "",
   cvr: (doc.cvr as string) ?? undefined,
   authorizations: Array.isArray(doc.authorizations)
@@ -445,4 +501,49 @@ export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>
     },
     [],
     "getTags",
+  );
+
+// -------- Warranty global --------
+
+export type WarrantyView = {
+  headline: string;
+  summary: string;
+  lengthYears: number;
+  covered: Array<{ title: string; description: string }>;
+  notCovered: Array<{ title: string; description: string }>;
+  body: unknown;
+  seo?: { title?: string; description?: string; image?: MediaRef };
+};
+
+export const getWarranty = async (
+  locale: "da" | "en" = "en",
+): Promise<WarrantyView> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = (await payload.findGlobal({ slug: "warranty", locale })) as Record<string, unknown>;
+      return {
+        headline: (doc.headline as string) ?? "",
+        summary: (doc.summary as string) ?? "",
+        lengthYears: (doc.lengthYears as number) ?? 5,
+        covered: Array.isArray(doc.covered)
+          ? (doc.covered as Array<{ title: string; description: string }>)
+          : [],
+        notCovered: Array.isArray(doc.notCovered)
+          ? (doc.notCovered as Array<{ title: string; description: string }>)
+          : [],
+        body: doc.body,
+        seo: doc.seo as WarrantyView["seo"],
+      };
+    },
+    {
+      headline: "",
+      summary: "",
+      lengthYears: 5,
+      covered: [],
+      notCovered: [],
+      body: null,
+      seo: undefined,
+    },
+    "getWarranty",
   );

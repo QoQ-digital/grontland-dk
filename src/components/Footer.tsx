@@ -85,12 +85,43 @@ export default async function Footer() {
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
                   {t("phone")}
                 </div>
-                <a
-                  href="tel:+4570123456"
-                  style={{ color: "#FBF9F4", textDecoration: "none" }}
-                >
-                  +45 70 12 34 56
-                </a>
+                {site.phone ? (
+                  <a
+                    href={`tel:${site.phone.replace(/\s+/g, "")}`}
+                    style={{ color: "#FBF9F4", textDecoration: "none" }}
+                  >
+                    {site.phone}
+                  </a>
+                ) : (
+                  <span style={{ color: "#FBF9F4" }}>+45 70 12 34 56</span>
+                )}
+                {site.emergencyPhone && (
+                  <div style={{ marginTop: 14 }}>
+                    <div
+                      className="mono"
+                      style={{
+                        color: "#E8B7A0",
+                        fontSize: 10,
+                        letterSpacing: "0.12em",
+                        textTransform: "uppercase",
+                        marginBottom: 4,
+                      }}
+                    >
+                      ● {locale === "da" ? "Akut" : "Emergency"}
+                    </div>
+                    <a
+                      href={`tel:${site.emergencyPhone.replace(/\s+/g, "")}`}
+                      style={{ color: "#FBF9F4", textDecoration: "none" }}
+                    >
+                      {site.emergencyPhone}
+                    </a>
+                    {site.emergencyHours && (
+                      <div style={{ color: "#9FAFA4", fontSize: 11, marginTop: 2 }}>
+                        {site.emergencyHours}
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <div>
                 <div style={{ color: "#7E9382", fontSize: 12, marginBottom: 6 }}>
@@ -441,6 +472,9 @@ export default async function Footer() {
             </Link>
             <Link href="/legal/terms" style={{ color: "#7E9382", textDecoration: "none" }}>
               {t("legal.terms")}
+            </Link>
+            <Link href="/legal/warranty" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.warranty")}
             </Link>
           </div>
         </div>

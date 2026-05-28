@@ -6,6 +6,10 @@ import {
   Display,
   Placeholder,
 } from "@/components/atoms";
+import { Link } from "@/i18n/navigation";
+import { getCertificates, getWarranty } from "@/lib/content";
+
+type Props = { params: Promise<{ locale: "da" | "en" }> };
 
 export const metadata: Metadata = {
   title: "About Us — eleven years of Danish craft",
@@ -41,7 +45,7 @@ const TEAM = [
   { n: "Ida Skov", r: "Studio Manager", y: "Since 2021", tone: "sand" as const },
 ];
 
-const CERTS = [
+const CERT_FALLBACK = [
   "Byggeriets Garanti",
   "Dansk Byggeri",
   "AB18 Std.",
@@ -50,7 +54,12 @@ const CERTS = [
   "Svanemærket",
 ];
 
-export default function AboutPage() {
+export default async function AboutPage({ params }: Props) {
+  const { locale } = await params;
+  const [certs, warranty] = await Promise.all([
+    getCertificates(locale),
+    getWarranty(locale),
+  ]);
   return (
     <div style={{ background: "var(--bg)" }}>
       <section style={{ padding: "80px 40px 0" }} className="gl-padding-x">
@@ -232,6 +241,74 @@ export default function AboutPage() {
 
       <section
         style={{
+          padding: "80px 40px",
+          borderTop: "1px solid var(--line)",
+          background: "var(--leaf-tint)",
+        }}
+        className="gl-padding-x"
+      >
+        <Container
+          max={1100}
+          className="gl-grid-2"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1.4fr",
+            gap: 60,
+            alignItems: "center",
+          }}
+        >
+          <div>
+            <Eyebrow num="03">
+              {locale === "da" ? "Garanti" : "Warranty"}
+            </Eyebrow>
+            <Display size={48} style={{ marginTop: 16 }}>
+              {locale === "da" ? (
+                <>
+                  <em>{warranty.lengthYears} år</em>
+                  <br /> skriftlig garanti.
+                </>
+              ) : (
+                <>
+                  <em>{warranty.lengthYears} years</em>
+                  <br /> in writing.
+                </>
+              )}
+            </Display>
+          </div>
+          <div>
+            <p
+              style={{
+                fontSize: 17,
+                color: "var(--ink-body)",
+                lineHeight: 1.6,
+                margin: 0,
+              }}
+            >
+              {warranty.summary ||
+                (locale === "da"
+                  ? "Hvert projekt leveres med skriftlig garanti, ud over AB18-standarden. Den dækker selve håndværket — fra fundament til finish — i hele garantiperioden."
+                  : "Every project ships with a written warranty exceeding the AB18 standard. It covers the workmanship — from foundation to finish — for the full guarantee period.")}
+            </p>
+            <Link
+              href="/legal/warranty"
+              style={{
+                marginTop: 24,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                color: "var(--forest)",
+                fontSize: 14,
+                textDecoration: "none",
+              }}
+            >
+              {locale === "da" ? "Læs vilkår" : "Read the full terms"} →
+            </Link>
+          </div>
+        </Container>
+      </section>
+
+      <section
+        style={{
           background: "var(--bg-deep)",
           color: "#D4DAD3",
           padding: "60px 40px",
@@ -271,22 +348,55 @@ export default function AboutPage() {
             </h3>
           </div>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            {CERTS.map((c) => (
-              <div
-                key={c}
-                style={{
-                  padding: "10px 16px",
-                  border: "1px solid #2E3F33",
-                  borderRadius: 4,
-                  fontSize: 12,
-                  color: "#D4DAD3",
-                  fontFamily: "'JetBrains Mono', monospace",
-                  letterSpacing: "0.06em",
-                }}
-              >
-                {c}
-              </div>
-            ))}
+            {certs.length > 0
+              ? certs.map((c) => {
+                  const label = [c.title, c.year].filter(Boolean).join(" · ");
+                  const chipStyle: React.CSSProperties = {
+                    padding: "10px 16px",
+                    border: "1px solid #2E3F33",
+                    borderRadius: 4,
+                    fontSize: 12,
+                    color: "#D4DAD3",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    letterSpacing: "0.06em",
+                  };
+                  return c.file?.url ? (
+                    <a
+                      key={c.id}
+                      href={c.file.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={c.issuer ? `${c.title} — ${c.issuer}` : c.title}
+                      style={{ ...chipStyle, textDecoration: "none" }}
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <div
+                      key={c.id}
+                      title={c.issuer ? `${c.title} — ${c.issuer}` : c.title}
+                      style={chipStyle}
+                    >
+                      {label}
+                    </div>
+                  );
+                })
+              : CERT_FALLBACK.map((c) => (
+                  <div
+                    key={c}
+                    style={{
+                      padding: "10px 16px",
+                      border: "1px solid #2E3F33",
+                      borderRadius: 4,
+                      fontSize: 12,
+                      color: "#D4DAD3",
+                      fontFamily: "'JetBrains Mono', monospace",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    {c}
+                  </div>
+                ))}
           </div>
         </Container>
       </section>

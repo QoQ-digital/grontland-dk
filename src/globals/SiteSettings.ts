@@ -8,6 +8,17 @@ export const SiteSettings: GlobalConfig = {
   fields: [
     { name: "companyName", type: "text", required: true, defaultValue: "Grønt Land DK" },
     { name: "phone", type: "text" },
+    {
+      name: "emergencyPhone",
+      type: "text",
+      admin: { description: "Out-of-hours emergency line. Shown separately in the footer and on /contacts when set." },
+    },
+    {
+      name: "emergencyHours",
+      type: "text",
+      localized: true,
+      admin: { description: "When the emergency line is staffed. e.g. \"Døgnet rundt\" / \"24/7\"." },
+    },
     { name: "email", type: "email" },
     {
       name: "cvr",

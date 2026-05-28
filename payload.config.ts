@@ -26,6 +26,7 @@ import { HomePage } from "./src/globals/HomePage.ts";
 import { AboutPage } from "./src/globals/AboutPage.ts";
 import { ForContractorsPage } from "./src/globals/ForContractorsPage.ts";
 import { CalculatorConfig } from "./src/globals/CalculatorConfig.ts";
+import { Warranty } from "./src/globals/Warranty.ts";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -63,6 +64,7 @@ export default buildConfig({
     AboutPage,
     ForContractorsPage,
     CalculatorConfig,
+    Warranty,
   ],
   editor: lexicalEditor({}),
   db: postgresAdapter({

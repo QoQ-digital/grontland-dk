@@ -100,6 +100,31 @@ export const Services: CollectionConfig = {
       ],
     },
     {
+      name: "process",
+      type: "array",
+      labels: { singular: "Process step", plural: "Process steps" },
+      admin: {
+        description:
+          "Six-step delivery flow shown on the service detail page. Editable per service so renovation, construction, landscaping and terraces can each have their own.",
+      },
+      fields: [
+        {
+          name: "number",
+          type: "text",
+          required: true,
+          admin: { description: "e.g. \"01\"" },
+        },
+        { name: "title", type: "text", localized: true, required: true },
+        { name: "description", type: "textarea", localized: true, required: true },
+        {
+          name: "imageLabel",
+          type: "text",
+          localized: true,
+          admin: { description: "Used as the placeholder caption when no image is uploaded." },
+        },
+      ],
+    },
+    {
       name: "faq",
       type: "array",
       labels: { singular: "Q/A", plural: "FAQ" },

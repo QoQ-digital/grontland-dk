@@ -473,6 +473,9 @@ export default async function Footer() {
             <Link href="/legal/terms" style={{ color: "#7E9382", textDecoration: "none" }}>
               {t("legal.terms")}
             </Link>
+            <Link href="/legal/warranty" style={{ color: "#7E9382", textDecoration: "none" }}>
+              {t("legal.warranty")}
+            </Link>
           </div>
         </div>
       </div>

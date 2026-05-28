@@ -502,3 +502,48 @@ export const getTags = async (locale: "da" | "en" = "en"): Promise<TagView[]> =>
     [],
     "getTags",
   );
+
+// -------- Warranty global --------
+
+export type WarrantyView = {
+  headline: string;
+  summary: string;
+  lengthYears: number;
+  covered: Array<{ title: string; description: string }>;
+  notCovered: Array<{ title: string; description: string }>;
+  body: unknown;
+  seo?: { title?: string; description?: string; image?: MediaRef };
+};
+
+export const getWarranty = async (
+  locale: "da" | "en" = "en",
+): Promise<WarrantyView> =>
+  safe(
+    async () => {
+      const payload = await getPayloadClient();
+      const doc = (await payload.findGlobal({ slug: "warranty", locale })) as Record<string, unknown>;
+      return {
+        headline: (doc.headline as string) ?? "",
+        summary: (doc.summary as string) ?? "",
+        lengthYears: (doc.lengthYears as number) ?? 5,
+        covered: Array.isArray(doc.covered)
+          ? (doc.covered as Array<{ title: string; description: string }>)
+          : [],
+        notCovered: Array.isArray(doc.notCovered)
+          ? (doc.notCovered as Array<{ title: string; description: string }>)
+          : [],
+        body: doc.body,
+        seo: doc.seo as WarrantyView["seo"],
+      };
+    },
+    {
+      headline: "",
+      summary: "",
+      lengthYears: 5,
+      covered: [],
+      notCovered: [],
+      body: null,
+      seo: undefined,
+    },
+    "getWarranty",
+  );

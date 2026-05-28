@@ -6,7 +6,8 @@ import {
   Display,
   Placeholder,
 } from "@/components/atoms";
-import { getCertificates } from "@/lib/content";
+import { Link } from "@/i18n/navigation";
+import { getCertificates, getWarranty } from "@/lib/content";
 
 type Props = { params: Promise<{ locale: "da" | "en" }> };
 
@@ -55,7 +56,10 @@ const CERT_FALLBACK = [
 
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
-  const certs = await getCertificates(locale);
+  const [certs, warranty] = await Promise.all([
+    getCertificates(locale),
+    getWarranty(locale),
+  ]);
   return (
     <div style={{ background: "var(--bg)" }}>
       <section style={{ padding: "80px 40px 0" }} className="gl-padding-x">
@@ -231,6 +235,74 @@ export default async function AboutPage({ params }: Props) {
                 </div>
               </div>
             ))}
+          </div>
+        </Container>
+      </section>
+
+      <section
+        style={{
+          padding: "80px 40px",
+          borderTop: "1px solid var(--line)",
+          background: "var(--leaf-tint)",
+        }}
+        className="gl-padding-x"
+      >
+        <Container
+          max={1100}
+          className="gl-grid-2"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1.4fr",
+            gap: 60,
+            alignItems: "center",
+          }}
+        >
+          <div>
+            <Eyebrow num="03">
+              {locale === "da" ? "Garanti" : "Warranty"}
+            </Eyebrow>
+            <Display size={48} style={{ marginTop: 16 }}>
+              {locale === "da" ? (
+                <>
+                  <em>{warranty.lengthYears} år</em>
+                  <br /> skriftlig garanti.
+                </>
+              ) : (
+                <>
+                  <em>{warranty.lengthYears} years</em>
+                  <br /> in writing.
+                </>
+              )}
+            </Display>
+          </div>
+          <div>
+            <p
+              style={{
+                fontSize: 17,
+                color: "var(--ink-body)",
+                lineHeight: 1.6,
+                margin: 0,
+              }}
+            >
+              {warranty.summary ||
+                (locale === "da"
+                  ? "Hvert projekt leveres med skriftlig garanti, ud over AB18-standarden. Den dækker selve håndværket — fra fundament til finish — i hele garantiperioden."
+                  : "Every project ships with a written warranty exceeding the AB18 standard. It covers the workmanship — from foundation to finish — for the full guarantee period.")}
+            </p>
+            <Link
+              href="/legal/warranty"
+              style={{
+                marginTop: 24,
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                color: "var(--forest)",
+                fontSize: 14,
+                textDecoration: "none",
+              }}
+            >
+              {locale === "da" ? "Læs vilkår" : "Read the full terms"} →
+            </Link>
           </div>
         </Container>
       </section>

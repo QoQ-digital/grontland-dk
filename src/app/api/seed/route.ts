@@ -426,6 +426,30 @@ export async function POST() {
   });
   log.push("= calculator-config");
 
+  // -------- Warranty --------
+  await payload.updateGlobal({
+    slug: "warranty",
+    data: {
+      headline: "5-year workmanship warranty",
+      summary:
+        "Every project ships with a written warranty exceeding the Danish AB18 standard. It covers the workmanship — from foundation to finish — for the full guarantee period.",
+      lengthYears: 5,
+      covered: [
+        { title: "Structural carpentry and joinery", description: "Frames, beams, fitted cabinetry — any failure in our installation work is corrected at our cost." },
+        { title: "Tile, stone and floor laying", description: "Cracking, lifting or improper joints in any surface we installed." },
+        { title: "Painting and finishing", description: "Peeling, blistering or visible defects in finishes we applied." },
+        { title: "Subcontracted trades we coordinated", description: "Plumbing, electrical and HVAC issues caused by trades we hired stay our responsibility." },
+      ],
+      notCovered: [
+        { title: "Normal wear and tear", description: "Scuffs, fading and material aging from everyday use." },
+        { title: "Damage from misuse", description: "Impact damage, chemical spills, water damage from negligence." },
+        { title: "Acts of nature", description: "Storm, flood, fire, ground movement or other force majeure events." },
+        { title: "Modifications by others", description: "Work done by third parties on top of our installation voids the relevant warranty." },
+      ],
+    },
+  });
+  log.push("= warranty");
+
   // -------- Author --------
   const existingAuthor = await payload.find({
     collection: "authors",

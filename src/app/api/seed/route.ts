@@ -223,6 +223,11 @@ export async function POST() {
       companyName: "Grønt Land DK",
       phone: "+45 91 70 01 03",
       email: "grontlanddk@gmail.com",
+      cvr: "12345678",
+      authorizations: [
+        { label: "Aut. byggeentreprise", number: "BR-00000" },
+      ],
+      memberships: [],
       social: {
         instagram: "https://instagram.com/grontlanddk",
         tiktok: "",

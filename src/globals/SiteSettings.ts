@@ -9,6 +9,32 @@ export const SiteSettings: GlobalConfig = {
     { name: "companyName", type: "text", required: true, defaultValue: "Grønt Land DK" },
     { name: "phone", type: "text" },
     { name: "email", type: "email" },
+    {
+      name: "cvr",
+      type: "text",
+      admin: { description: "Danish CVR number, shown in the footer." },
+    },
+    {
+      name: "authorizations",
+      type: "array",
+      labels: { singular: "Authorization", plural: "Authorizations" },
+      admin: { description: "Industry authorizations / licences shown in the footer." },
+      fields: [
+        { name: "label", type: "text", required: true, admin: { description: "e.g. \"Aut. byggeentreprise\"" } },
+        { name: "number", type: "text", required: true, admin: { description: "e.g. \"ASBE-40116\"" } },
+      ],
+    },
+    {
+      name: "memberships",
+      type: "array",
+      labels: { singular: "Industry membership", plural: "Industry memberships" },
+      admin: { description: "Trade-association logos rendered as a trust strip in the footer." },
+      fields: [
+        { name: "name", type: "text", required: true, admin: { description: "e.g. \"Dansk Byggeri\"" } },
+        { name: "logo", type: "upload", relationTo: "media", required: true },
+        { name: "url", type: "text", admin: { description: "Optional link to the association." } },
+      ],
+    },
     { name: "address", type: "textarea", localized: true },
     {
       name: "hours",

@@ -1,11 +1,14 @@
 import * as React from "react";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Logo, Eyebrow } from "./atoms";
+import { getSiteSettings } from "@/lib/content";
 
 export default async function Footer() {
   const t = await getTranslations("footer");
   const tNav = await getTranslations("nav");
+  const locale = (await getLocale()) as "da" | "en";
+  const site = await getSiteSettings(locale);
 
   return (
     <footer
@@ -337,6 +340,63 @@ export default async function Footer() {
         </div>
       </div>
 
+      {site.memberships.length > 0 && (
+        <div style={{ borderTop: "1px solid #2A3A30" }}>
+          <div
+            className="gl-padding-x"
+            style={{
+              maxWidth: 1320,
+              margin: "0 auto",
+              padding: "24px 40px",
+              display: "flex",
+              alignItems: "center",
+              gap: 32,
+              flexWrap: "wrap",
+              justifyContent: "center",
+              opacity: 0.7,
+            }}
+          >
+            {site.memberships.map((m) =>
+              m.logo?.url ? (
+                m.url ? (
+                  <a
+                    key={m.name}
+                    href={m.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ display: "inline-block" }}
+                    aria-label={m.name}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={m.logo.url}
+                      alt={m.name}
+                      style={{
+                        height: 32,
+                        width: "auto",
+                        filter: "grayscale(100%) brightness(1.8)",
+                      }}
+                    />
+                  </a>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={m.name}
+                    src={m.logo.url}
+                    alt={m.name}
+                    style={{
+                      height: 32,
+                      width: "auto",
+                      filter: "grayscale(100%) brightness(1.8)",
+                    }}
+                  />
+                )
+              ) : null,
+            )}
+          </div>
+        </div>
+      )}
+
       <div style={{ borderTop: "1px solid #2A3A30" }}>
         <div
           className="gl-padding-x"
@@ -354,7 +414,21 @@ export default async function Footer() {
             gap: 16,
           }}
         >
-          <div>{t("copyright", { year: new Date().getFullYear() })}</div>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+            <span>{t("copyright", { year: new Date().getFullYear() })}</span>
+            {site.cvr && (
+              <>
+                <span aria-hidden style={{ opacity: 0.5 }}>·</span>
+                <span>CVR {site.cvr}</span>
+              </>
+            )}
+            {site.authorizations.map((a) => (
+              <React.Fragment key={`${a.label}-${a.number}`}>
+                <span aria-hidden style={{ opacity: 0.5 }}>·</span>
+                <span title={a.label}>{a.label} {a.number}</span>
+              </React.Fragment>
+            ))}
+          </div>
           <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
             <Link href="/legal/privacy" style={{ color: "#7E9382", textDecoration: "none" }}>
               {t("legal.privacy")}

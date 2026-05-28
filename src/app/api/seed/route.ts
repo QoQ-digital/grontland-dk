@@ -648,5 +648,93 @@ For the white winter trunk. Group three together and you will find yourself look
     }
   }
 
+  // -------- Generic CMS pages --------
+  const pageSeeds = [
+    {
+      slug: "danish-building-rules",
+      title: "Danish building rules — BR18, AB18 and energy ratings",
+      summary:
+        "A quick orientation to the three Danish frameworks that govern a Copenhagen renovation or build: BR18 (technical), AB18 (contractual) and the energy-rating system. Written for owners who don't read regulation for a living.",
+      body: `Most Copenhagen renovations and new builds intersect three Danish frameworks at once: BR18 (the technical building regulation), AB18 (the standard contract terms between client and contractor) and the energy-rating system (the A–G classification on every dwelling). Knowing which is which lets you read a quote without surprises later.
+
+## BR18 — Bygningsreglementet 2018
+
+BR18 is the current Danish building regulation. It sets the minimum technical standard for everything from insulation thickness to fire escape, accessibility, ventilation, indoor climate and energy performance. It applies whenever you build new, extend, or change the use of a building.
+
+What it means for a renovation:
+
+- Window replacements have to meet U-value targets.
+- Bathroom and kitchen drainage must follow the current ventilation rules.
+- Any change that touches the building envelope likely needs a permit (byggetilladelse) from the kommune.
+
+We handle the kommune correspondence in-house — drawings, calculations and follow-up — so you don't end up reading 200 pages of regulation yourself.
+
+## AB18 — the standard contract
+
+AB18 is the Danish standard set of contract terms between client and contractor. It is not a law; it's a template both parties agree to use. It defines payment schedule, change-order rules, defect liability, warranty periods, conflict resolution and force majeure.
+
+Most quotes from us reference "AB18 modified" — meaning we use AB18 as the base, but our 5-year workmanship warranty exceeds the AB18 minimum (which is generally 5 years on workmanship but with narrower scope). The result is more cover for you, not less.
+
+## Energy ratings (Energimærke)
+
+Every Danish dwelling has an energy rating on the A–G scale, updated every 10 years or after a major renovation. A renovation that significantly changes the building envelope triggers a re-rating.
+
+Improving the rating typically requires:
+
+- Better envelope insulation (especially walls and roof).
+- Modern windows (typically triple-glazed).
+- Heat-pump or district-heating connection instead of oil/gas boilers.
+- Mechanical ventilation with heat recovery for sealed envelopes.
+
+A jump from D to B during a full renovation is realistic; A is usually reserved for new builds or deep retrofits.
+
+## Permits — what we file for you
+
+For most projects we file:
+
+- Byggetilladelse (building permit) when the envelope, structure or layout changes.
+- Anmeldelse (notification) for smaller works.
+- Asbestos / lead disclosure when applicable.
+- Updated BBR (building registry) entry after handover.
+
+Permits take 6–10 weeks in Copenhagen kommune on average. We start them as soon as drawings are agreed so they don't block the build.
+
+## Where to read more
+
+Bygningsreglementet 2018: bygningsreglementet.dk
+
+AB18 full text: voldgift.dk
+
+Energy ratings: sparenergi.dk
+
+If you're unsure which rules apply to your project, send us a description and we'll write back with a feasibility note in plain language.`,
+    },
+  ];
+
+  for (const p of pageSeeds) {
+    const existing = await payload.find({
+      collection: "pages",
+      where: { slug: { equals: p.slug } },
+      limit: 1,
+      draft: true,
+    });
+    const data = {
+      slug: p.slug,
+      title: p.title,
+      summary: p.summary,
+      body: buildDoc(p.body),
+      _status: "published" as const,
+    };
+    if (existing.totalDocs > 0) {
+      await payload.update({ collection: "pages", id: existing.docs[0].id, data, locale: "da" });
+      await payload.update({ collection: "pages", id: existing.docs[0].id, data, locale: "en" });
+      log.push(`= page ${p.slug}`);
+    } else {
+      const created = await payload.create({ collection: "pages", data, locale: "da" });
+      await payload.update({ collection: "pages", id: created.id, data, locale: "en" });
+      log.push(`+ page ${p.slug}`);
+    }
+  }
+
   return NextResponse.json({ ok: true, log });
 }

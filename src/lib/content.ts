@@ -426,6 +426,8 @@ export const getCertificates = async (
 export type SiteSettingsView = {
   companyName: string;
   phone: string;
+  emergencyPhone?: string;
+  emergencyHours?: string;
   email: string;
   cvr?: string;
   authorizations: Array<{ label: string; number: string }>;
@@ -441,6 +443,8 @@ export type SiteSettingsView = {
 const mapSiteSettings = (doc: Record<string, unknown>): SiteSettingsView => ({
   companyName: (doc.companyName as string) ?? "Grønt Land DK",
   phone: (doc.phone as string) ?? "",
+  emergencyPhone: (doc.emergencyPhone as string) ?? undefined,
+  emergencyHours: (doc.emergencyHours as string) ?? undefined,
   email: (doc.email as string) ?? "",
   cvr: (doc.cvr as string) ?? undefined,
   authorizations: Array.isArray(doc.authorizations)

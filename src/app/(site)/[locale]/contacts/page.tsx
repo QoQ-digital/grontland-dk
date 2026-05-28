@@ -2,6 +2,9 @@ import * as React from "react";
 import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/atoms";
 import ContactForm from "@/components/ContactForm";
+import { getSiteSettings } from "@/lib/content";
+
+type Props = { params: Promise<{ locale: "da" | "en" }> };
 
 export const metadata: Metadata = {
   title: "Contacts — workshop in Frederiksberg",
@@ -10,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contacts" },
 };
 
-const LINES = [
+const DEFAULT_LINES = [
   {
     l: "General",
     v: "+45 70 12 34 56",
@@ -37,7 +40,34 @@ const LINES = [
   },
 ];
 
-export default function ContactsPage() {
+export default async function ContactsPage({ params }: Props) {
+  const { locale } = await params;
+  const site = await getSiteSettings(locale);
+  const lines = [...DEFAULT_LINES];
+  if (site.phone) {
+    lines[0] = {
+      l: locale === "da" ? "Generelt" : "General",
+      v: site.phone,
+      sub: "Mon–Fri 08:00–18:00",
+      k: `tel:${site.phone.replace(/\s+/g, "")}`,
+    };
+  }
+  if (site.email) {
+    lines[1] = {
+      l: "Email",
+      v: site.email,
+      sub: locale === "da" ? "Vi svarer inden for 24 timer" : "We answer within 24 hours",
+      k: `mailto:${site.email}`,
+    };
+  }
+  if (site.emergencyPhone) {
+    lines.splice(2, 0, {
+      l: locale === "da" ? "Akut linje" : "Emergency",
+      v: site.emergencyPhone,
+      sub: site.emergencyHours ?? (locale === "da" ? "Udenfor åbningstider" : "Out of hours"),
+      k: `tel:${site.emergencyPhone.replace(/\s+/g, "")}`,
+    });
+  }
   return (
     <div style={{ background: "var(--bg)" }}>
       <section style={{ padding: "80px 40px 60px" }} className="gl-padding-x">
@@ -188,7 +218,7 @@ export default function ContactsPage() {
             gap: 32,
           }}
         >
-          {LINES.map((c) => (
+          {lines.map((c) => (
             <a
               key={c.l}
               href={c.k}

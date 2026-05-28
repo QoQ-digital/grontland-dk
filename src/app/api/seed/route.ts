@@ -259,6 +259,8 @@ export async function POST() {
     data: {
       companyName: "Grønt Land DK",
       phone: "+45 91 70 01 03",
+      emergencyPhone: "+45 91 70 01 00",
+      emergencyHours: "Døgnet rundt for igangværende projekter",
       email: "grontlanddk@gmail.com",
       cvr: "12345678",
       authorizations: [

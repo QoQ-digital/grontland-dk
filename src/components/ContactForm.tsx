@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "./atoms";
+import ResponseBadge from "./ResponseBadge";
 
 const inp: React.CSSProperties = {
   width: "100%",
@@ -88,6 +89,7 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={onSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <ResponseBadge />
       <input
         tabIndex={-1}
         autoComplete="off"

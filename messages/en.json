@@ -29,7 +29,8 @@
     "thankYou": "Thank you for your inquiry!",
     "willRespond": "We will respond as soon as possible.",
     "consent": "I agree to the processing of my personal data according to the <policyLink>Privacy Policy</policyLink>.",
-    "privacyPolicy": "Privacy Policy"
+    "privacyPolicy": "Privacy Policy",
+    "responsePromise": "We respond within 24 hours on the next working day."
   },
   "footer": {
     "visitWorkshop": "Visit our workshop",
@@ -57,7 +58,7 @@
       "gdpr": "GDPR",
       "terms": "Terms"
     },
-    "copyright": "© {year} Grønt Land DK · CVR 12345678"
+    "copyright": "© {year} Grønt Land DK"
   },
   "cookies": {
     "eyebrow": "COOKIES · GDPR",

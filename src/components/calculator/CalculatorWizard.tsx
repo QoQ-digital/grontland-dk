@@ -24,6 +24,7 @@ import {
   type WorkType,
   WORK_TYPES,
 } from "@/lib/calculator";
+import ResponseBadge from "../ResponseBadge";
 
 type Step = "type" | "details" | "urgency" | "result";
 const STEP_ORDER: Step[] = ["type", "details", "urgency", "result"];
@@ -445,6 +446,9 @@ export default function CalculatorWizard({ config, initialType }: Props) {
           onSubmit={onSubmit}
           style={{ marginTop: 32, display: "flex", flexDirection: "column", gap: 12 }}
         >
+          <div style={{ alignSelf: "flex-start" }}>
+            <ResponseBadge />
+          </div>
           <input
             required
             placeholder={t("nameLabel")}

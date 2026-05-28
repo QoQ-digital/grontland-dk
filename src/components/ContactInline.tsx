@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Container, Display, Eyebrow, Button } from "./atoms";
+import ResponseBadge from "./ResponseBadge";
 
 const inp: React.CSSProperties = {
   width: "100%",
@@ -149,6 +150,7 @@ export default function ContactInline({ serviceLabel }: Props) {
                 aria-hidden="true"
                 style={honeypotStyle}
               />
+              <ResponseBadge />
               <input name="name" required style={inp} placeholder={t("fullName")} />
               <input
                 name="contact"

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Container, Display, Button } from "./atoms";
+import ResponseBadge from "./ResponseBadge";
 
 const inp: React.CSSProperties = {
   width: "100%",
@@ -143,6 +144,7 @@ export default function ContractorsForm() {
                 aria-hidden="true"
                 style={honeypotStyle}
               />
+              <ResponseBadge variant="dark" />
               <input
                 name="company"
                 required

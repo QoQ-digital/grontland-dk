@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "./atoms";
+import ResponseBadge from "./ResponseBadge";
 
 const inp: React.CSSProperties = {
   width: "100%",
@@ -111,6 +112,7 @@ export default function QuoteForm() {
         aria-hidden="true"
         style={honeypotStyle}
       />
+      <ResponseBadge />
       <div
         className="mono"
         style={{ fontSize: 11, letterSpacing: "0.1em", color: "var(--forest)" }}

@@ -29,7 +29,8 @@
     "thankYou": "Tak for din henvendelse!",
     "willRespond": "Vi vender tilbage hurtigst muligt.",
     "consent": "Jeg accepterer behandlingen af mine personoplysninger ifølge <policyLink>Privatlivspolitikken</policyLink>.",
-    "privacyPolicy": "Privatlivspolitik"
+    "privacyPolicy": "Privatlivspolitik",
+    "responsePromise": "Vi svarer inden for 24 timer på næste arbejdsdag."
   },
   "footer": {
     "visitWorkshop": "Besøg vores værksted",
